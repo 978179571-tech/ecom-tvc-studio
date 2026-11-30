@@ -240,9 +240,31 @@ def _synth_laser_sweep(dur=0.55):
     return (np.sin(ph) * env * 0.35).astype(np.float32)
 
 
-def _map_clauses_to_words(vo_text: str, words: list[dict], vo_lead: float) -> list[dict]:
-    """Match punctuation-split clauses to exact WordBoundary timestamps."""
-    clauses = [c.strip() for c in re.split(r"[，。！？；、,\n]+", str(vo_text or "").strip()) if c.strip()]
+def _split_long_clause(text: str, max_chars: int = 11) -> list[str]:
+    """Split a long Chinese/alphanumeric clause into balanced single-line chunks (<= max_chars)."""
+    t = str(text or "").strip()
+    if len(t) <= max_chars:
+        return [t] if t else []
+    n_parts = max(2, int(np.ceil(len(t) / max_chars)))
+    base_len = int(np.ceil(len(t) / n_parts))
+    out: list[str] = []
+    cur = 0
+    while cur < len(t):
+        end = min(len(t), cur + base_len)
+        # Avoid leaving a dangling 1-2 char orphan on the last chunk
+        if 0 < len(t) - end <= 2 and end - cur > 3:
+            end = len(t)
+        out.append(t[cur:end].strip())
+        cur = end
+    return [x for x in out if x]
+
+
+def _map_clauses_to_words(vo_text: str, words: list[dict], vo_lead: float, max_chars: int = 11) -> list[dict]:
+    """Match punctuation-split (and <=11-char single-line enforced) clauses to exact WordBoundary timestamps."""
+    raw_clauses = [c.strip() for c in re.split(r"[，。！？；、,\n]+", str(vo_text or "").strip()) if c.strip()]
+    clauses: list[str] = []
+    for rc in raw_clauses:
+        clauses.extend(_split_long_clause(rc, max_chars=max_chars))
     if not clauses:
         return []
     if not words:
@@ -434,9 +456,9 @@ def build_preview_audio_wav(project_dir: str, cfg: dict, log_cb=None) -> str:
     audio_cfg = cfg.get("audio", {})
     category = str(cfg.get("category") or "general").lower()
 
-    enable_bgm = bool(audio_cfg.get("enable_bgm", True))
-    enable_sfx = bool(audio_cfg.get("enable_sfx", True))
-    enable_vo = bool(audio_cfg.get("enable_vo", False))
+    enable_bgm = bool(audio_cfg.get("enable_bgm", False))
+    enable_sfx = bool(audio_cfg.get("enable_sfx", False))
+    enable_vo = bool(audio_cfg.get("enable_vo", True))
     bgm_gain = float(audio_cfg.get("bgm_gain", 0.44))
     sfx_scale = float(audio_cfg.get("sfx_scale", 1.0))
     bgm_mode = str(audio_cfg.get("bgm_mode", "auto"))

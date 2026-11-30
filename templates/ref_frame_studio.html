@@ -164,6 +164,77 @@
     color: #FFE082; font-weight: 900;
     text-shadow: 0 2px 8px rgba(255, 190, 40, 0.35);
   }
+  .sub-clean-bold {
+    display: inline-block; padding: 6px 20px;
+    max-width: 1040px; text-align: center; white-space: nowrap;
+    font-family: "Noto Sans SC Black", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+    color: #FFFFFF; font-size: 68px; font-weight: 900;
+    letter-spacing: 0.01em; line-height: 1.24;
+    paint-order: stroke fill;
+    -webkit-text-stroke: 9px rgba(10, 12, 16, 0.94);
+    text-shadow: 0 8px 20px rgba(0, 0, 0, 0.52);
+  }
+  .sub-clean-bold .kw-hl {
+    color: #FFE066; font-weight: 900; font-size: 1.12em;
+    paint-order: stroke fill;
+    -webkit-text-stroke: 9px rgba(36, 22, 6, 0.90);
+    text-shadow: 0 8px 22px rgba(255, 165, 0, 0.42);
+  }
+  .sub-clean-bold .kw-warn {
+    color: #FF6B57; font-weight: 900; font-size: 1.12em;
+    paint-order: stroke fill;
+    -webkit-text-stroke: 9px rgba(34, 10, 10, 0.90);
+    text-shadow: 0 8px 22px rgba(255, 65, 45, 0.42);
+  }
+
+  /* Bottom Persistent Product & Qualification Bar */
+  #footer-qual-card {
+    position: absolute; left: 16px; right: 16px; bottom: 18px; z-index: 55;
+    display: none; align-items: center; gap: 16px;
+    padding: 18px 22px; border-radius: 22px;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(10px);
+  }
+  #fq-media {
+    position: relative; width: 196px; height: 226px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    overflow: visible;
+  }
+  #fq-box {
+    height: 222px; width: auto; max-width: 192px; object-fit: contain;
+    z-index: 1;
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.16));
+  }
+  #fq-bottle {
+    height: 196px; width: auto; object-fit: contain;
+    z-index: 2;
+    mix-blend-mode: multiply;
+  }
+  #corner-brand-logo {
+    position: absolute; left: 44px; top: 54px; z-index: 60;
+    display: none; pointer-events: none;
+  }
+  #corner-brand-logo img {
+    height: 76px; width: auto; display: block;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.32));
+  }
+  #cta-arrow-bl {
+    position: absolute; left: 46px; bottom: 298px; z-index: 62;
+    display: none; pointer-events: none;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
+  }
+  #fq-text {
+    flex: 1; min-width: 0;
+    display: flex; flex-direction: column; gap: 3px;
+    color: #1F242D; font-size: 20px; font-weight: 700; line-height: 1.26;
+  }
+  #fq-text .fq-head {
+    font-size: 22px; font-weight: 900; color: #8A5A10; letter-spacing: 0.02em;
+  }
+  #fq-text .fq-line {
+    word-break: break-all;
+  }
 
   /* ============ 3. BOTTOM FIXED FOOTER ============ */
   #bot-band {
@@ -295,7 +366,29 @@
       <div id="bot-box-sheen"><div id="bot-box-sheen-bar"></div></div>
     </div>
   </div>
+  <div id="corner-brand-logo"><img id="corner-brand-logo-img" src="" alt="" /></div>
+  <div id="cta-arrow-bl">
+    <svg width="132" height="132" viewBox="0 0 132 132" fill="none">
+      <defs>
+        <linearGradient id="ctaArrGrad" x1="112" y1="18" x2="24" y2="108" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFF08A" />
+          <stop offset="55%" stop-color="#FFB800" />
+          <stop offset="100%" stop-color="#FF5A1F" />
+        </linearGradient>
+      </defs>
+      <!-- Bold curved down-left pointer arrow with crisp dark outline -->
+      <path d="M106 20 C84 26, 62 46, 46 74 L30 58 L20 112 L74 102 L58 86 C72 62, 90 46, 112 38 Z"
+            fill="url(#ctaArrGrad)" stroke="#16120C" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round" />
+    </svg>
+  </div>
   <div id="compliance-strip">晋械注准20242090118 ｜ 请仔细阅读产品说明书或者在医务人员的指导下购买和使用</div>
+  <div id="footer-qual-card">
+    <div id="fq-media">
+      <img id="fq-box" src="" alt="" />
+      <img id="fq-bottle" src="" alt="" />
+    </div>
+    <div id="fq-text"></div>
+  </div>
 </div>
 
 <script>
@@ -531,27 +624,35 @@ function buildSceneHTML(sc, prefix) {
 
   let loupeHtml = '';
   if (loupe) {
+    const isCard = loupe.shape === 'card';
     const lx = (parseFloat(loupe.loupe_x ?? 78) / 100) * vpW;
-    const ly = (parseFloat(loupe.loupe_y ?? 42) / 100) * vpH;
+    const ly = (parseFloat(loupe.loupe_y ?? 16) / 100) * vpH;
+    const wL = parseFloat(loupe.width || (isCard ? 270 : 268));
+    const hL = parseFloat(loupe.height || (isCard ? 350 : 268));
+    const rad = isCard ? '24px' : '50%';
+    const showLine = loupe.show_line === true;
     const tx = (parseFloat(loupe.target_x ?? 50) / 100) * vpW;
     const ty = (parseFloat(loupe.target_y ?? 58) / 100) * vpH;
+    const isContain = loupe.fit === 'contain';
+    const bgStyle = loupe.bg || (isContain ? 'rgba(255,255,255,0.95)' : '#12161F');
     loupeHtml = `
+      ${showLine ? `
       <svg viewBox="0 0 ${vpW} ${vpH}" width="${vpW}" height="${vpH}" style="position:absolute; inset:0; z-index:20; pointer-events:none;">
         <line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="rgba(255,224,130,0.85)" stroke-width="2.5" stroke-dasharray="6 5" />
         <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="10" fill="none" stroke="#FFE082" stroke-width="3" />
-      </svg>
-      <div id="${prefix}-loupe-wrap" style="position:absolute; left:${(lx - 112).toFixed(1)}px; top:${(ly - 112).toFixed(1)}px; width:224px; height:224px; border-radius:50%; overflow:hidden; border:4px solid #FFE082; box-shadow:0 16px 38px rgba(0,0,0,0.65), 0 0 24px rgba(130,195,255,0.45); z-index:22; background:#0D1C3A;">
-        <img id="${prefix}-loupe-img" class="vp-fill" style="transform:scale(${parseFloat(loupe.zoom || 2.1).toFixed(2)});" />
-        ${loupe.label ? `<div style="position:absolute; left:0; right:0; bottom:12px; text-align:center;"><span style="padding:3px 12px; border-radius:999px; background:rgba(8,28,74,0.88); color:#FFE082; font-size:18px; font-weight:800;">${esc(loupe.label)}</span></div>` : ''}
+      </svg>` : ''}
+      <div id="${prefix}-loupe-wrap" style="position:absolute; left:${(lx - wL / 2).toFixed(1)}px; top:${(ly - hL / 2).toFixed(1)}px; width:${wL}px; height:${hL}px; border-radius:${rad}; overflow:hidden; border:4px solid rgba(255, 222, 138, 0.94); box-shadow:0 18px 42px rgba(0,0,0,0.48), 0 0 24px rgba(255,208,100,0.28); z-index:22; background:${bgStyle};">
+        <img id="${prefix}-loupe-img" class="vp-fill" style="object-fit:${isContain ? 'contain' : 'cover'}; padding:${isContain ? '22px 22px 44px 22px' : '0'}; transform:scale(${parseFloat(loupe.zoom || 1.08).toFixed(2)});" />
+        ${loupe.label ? `<div style="position:absolute; left:0; right:0; bottom:12px; text-align:center;"><span style="padding:5px 16px; border-radius:999px; background:rgba(24,20,16,0.84); border:1px solid rgba(255,224,130,0.75); color:#FFE082; font-family:'Noto Sans SC Black','Noto Sans SC',sans-serif; font-size:21px; font-weight:900; letter-spacing:0.03em;">${esc(loupe.label)}</span></div>` : ''}
       </div>`;
   }
 
   let counterHtml = '';
   if (counter) {
     counterHtml = `
-      <div id="${prefix}-counter-box" style="position:absolute; right:28px; top:22px; z-index:23; padding:10px 22px; border-radius:16px; background:rgba(8,28,76,0.86); border:1.5px solid rgba(255,224,130,0.78); box-shadow:0 10px 26px rgba(0,0,0,0.45); text-align:right;">
-        <div id="${prefix}-counter-val" style="font-size:40px; font-weight:900; color:#FFE082; line-height:1.05;">0</div>
-        <div style="font-size:18px; font-weight:700; color:#CFE4FF; margin-top:2px;">${esc(counter.label || '')}</div>
+      <div id="${prefix}-counter-box" style="position:absolute; right:36px; top:56px; z-index:23; padding:16px 28px; border-radius:22px; background:rgba(24, 20, 16, 0.80); backdrop-filter:blur(8px); border:2px solid rgba(255, 220, 128, 0.85); box-shadow:0 14px 34px rgba(0,0,0,0.42); text-align:right;">
+        <div id="${prefix}-counter-val" style="font-family:'Noto Sans SC Black','Noto Sans SC',sans-serif; font-size:62px; font-weight:900; color:#FFE066; line-height:1.05; letter-spacing:-0.01em;">0</div>
+        <div style="font-family:'Noto Sans SC Black','Noto Sans SC',sans-serif; font-size:24px; font-weight:800; color:#FFF7E0; margin-top:4px; letter-spacing:0.02em;">${esc(counter.label || '')}</div>
       </div>`;
   }
 
@@ -604,7 +705,7 @@ async function updateSceneLayer(container, prefix, sc, localT) {
     const lImg = document.getElementById(`${prefix}-loupe-img`);
     const lWrap = document.getElementById(`${prefix}-loupe-wrap`);
     if (lImg) {
-      const lSlot = sc.pip_loupe.frame_slot || sc.frame_slot || sc.id;
+      const lSlot = sc.pip_loupe.frame_slot !== undefined ? sc.pip_loupe.frame_slot : (sc.pip_loupe.media ? '' : (sc.frame_slot || sc.id));
       await setClipFrame(lImg, lSlot, frameIdx, sc.pip_loupe.media || sc.media || '', sc.pip_loupe.clip_frames || sc.clip_frames);
     }
     if (lWrap) {
@@ -763,8 +864,14 @@ async function updateSceneLayer(container, prefix, sc, localT) {
   }
 }
 
-function highlightProText(clause, keywords) {
+function highlightProText(clause, keywords, warnKeywords) {
   let html = esc(clause);
+  const warns = Array.isArray(warnKeywords) ? warnKeywords : [];
+  warns.forEach(kw => {
+    if (!kw) return;
+    const ek = esc(kw);
+    html = html.split(ek).join(`<span class="kw-warn">${ek}</span>`);
+  });
   const kws = Array.isArray(keywords) ? keywords : [];
   kws.forEach(kw => {
     if (!kw) return;
@@ -870,15 +977,19 @@ function renderSubtitles(sc, localT, pScene) {
     segLocal = Math.max(0, localT - cIdx * segDur);
   }
 
-  const segEnter = easeOutCubic(clamp(segLocal / 0.20));
+  const segEnter = easeOutBack(clamp(segLocal / 0.24));
   const richHtml = highlightProText(cueText, sc.sub_keywords || [
     '白云山关节型远红外治疗贴', '独立铝塑袋', '一撕一贴', '专为关节疼痛不适研发',
     '远红外层', '点状透气低敏胶底', '温和亲肤不易敏',
     '中老年关节', '运动关节劳损', '关节劳损', '日常跌打扭伤', '跌打损伤', '都适用',
     '恒温热敷感', '促进局部血液循环', '消炎消肿和止痛', '轻松自如'
-  ]);
+  ], sc.sub_warn_keywords || []);
+  const subCls = style === 'clean_bold' ? 'sub-clean-bold' : 'sub-pro-glass';
+  const dynFs = (style === 'clean_bold' && cueText.length > 12)
+    ? `font-size:${Math.max(48, Math.round(68 * 12 / cueText.length))}px;`
+    : '';
   stage.innerHTML = `
-    <div class="sub-pro-glass" style="opacity:${segEnter.toFixed(3)}; transform:translateY(${lerp(12, 0, segEnter).toFixed(1)}px);">
+    <div class="${subCls}" style="${dynFs} opacity:${clamp(segLocal / 0.14).toFixed(3)}; transform:translateY(${lerp(14, 0, clamp(segEnter, 0, 1.1)).toFixed(1)}px) scale(${lerp(0.92, 1.0, segEnter).toFixed(3)});">
       ${richHtml}
     </div>`;
   return 0;
@@ -946,12 +1057,52 @@ window.applyConfig = function(cfg) {
   document.getElementById('bl1-blue').textContent = fc.bot_blue || '专贴专用';
   document.getElementById('bot-line2').textContent = fc.bot_line2 || '横扫疼痛反复难题';
   document.getElementById('top-device-tag').textContent = fc.device_tag || '二类医疗器械 · 外用';
-  const stripEl = document.getElementById('compliance-strip');
-  if (brand.compliance_footer) {
-    stripEl.textContent = brand.compliance_footer;
-    stripEl.style.display = 'flex';
+  const cLogoWrap = document.getElementById('corner-brand-logo');
+  const cLogoImg = document.getElementById('corner-brand-logo-img');
+  if (brand.corner_logo) {
+    cLogoImg.src = brand.corner_logo;
+    cLogoWrap.style.display = 'block';
   } else {
+    cLogoWrap.style.display = 'none';
+  }
+  const stripEl = document.getElementById('compliance-strip');
+  const fqCard = document.getElementById('footer-qual-card');
+  if (brand.footer_card && Array.isArray(brand.footer_card.lines) && brand.footer_card.lines.length) {
     stripEl.style.display = 'none';
+    fqCard.style.display = 'flex';
+    const fqBox = document.getElementById('fq-box');
+    const fqBottle = document.getElementById('fq-bottle');
+    const fqText = document.getElementById('fq-text');
+    if (brand.footer_card.box_img) {
+      fqBox.src = brand.footer_card.box_img;
+      fqBox.style.display = 'block';
+    } else {
+      fqBox.style.display = 'none';
+    }
+    if (brand.footer_card.bottle_img) {
+      fqBottle.src = brand.footer_card.bottle_img;
+      fqBottle.style.display = 'block';
+    } else {
+      fqBottle.style.display = 'none';
+    }
+    const nLines = brand.footer_card.lines.length;
+    fqText.style.fontSize = nLines >= 6 ? '19.5px' : (nLines === 5 ? '21px' : '23px');
+    fqText.style.lineHeight = nLines >= 6 ? '1.24' : '1.28';
+    fqText.innerHTML = brand.footer_card.lines.map((ln, idx) =>
+      `<div class="${idx === 0 ? 'fq-head' : 'fq-line'}">${esc(ln)}</div>`
+    ).join('');
+    if (lmode === 'fullscreen' && ratio !== '16x9') {
+      subStage.style.bottom = `${parseInt(cfg.sub_bottom || 525, 10)}px`;
+      subStage.style.transform = 'none';
+    }
+  } else {
+    fqCard.style.display = 'none';
+    if (brand.compliance_footer) {
+      stripEl.textContent = brand.compliance_footer;
+      stripEl.style.display = 'flex';
+    } else {
+      stripEl.style.display = 'none';
+    }
   }
 };
 
@@ -989,7 +1140,8 @@ async function _renderAtImpl(t) {
   if (idx > 0 && transDur > 0 && localT < transDur) {
     const prevSc = scenes[idx - 1];
     const prevDur = Math.max(0.3, parseFloat(prevSc.end || st) - parseFloat(prevSc.start || 0));
-    await updateSceneLayer(prevWrap, 'prev', prevSc, prevDur + localT);
+    // Clamp prevSc to its final safe frame so transitions never over-read into next-shot/garbled frames
+    await updateSceneLayer(prevWrap, 'prev', prevSc, Math.max(0, prevDur - 0.042));
     prevWrap.style.display = 'block';
 
     const u = clamp(localT / transDur);
@@ -1051,6 +1203,22 @@ async function _renderAtImpl(t) {
   if (crossSvg) {
     const cs = 1 + 0.045 * Math.sin(t * 3.2);
     crossSvg.style.transform = `scale(${cs.toFixed(3)})`;
+  }
+  const ctaArr = document.getElementById('cta-arrow-bl');
+  if (ctaArr) {
+    const ctaMode = cfg && cfg.cta_arrow;
+    const isFinaleOnly = ctaMode === 'finale_only' || (ctaMode === true && cfg.cta_arrow_start === undefined);
+    const showArr = !!ctaMode && (isFinaleOnly ? (idx === scenes.length - 1) : (t >= parseFloat(cfg.cta_arrow_start ?? 0)));
+    if (showArr) {
+      ctaArr.style.display = 'block';
+      const bob = Math.sin(t * Math.PI * 2.6);
+      const dx = (-7 * bob).toFixed(1);
+      const dy = (7 * bob).toFixed(1);
+      const scA = (1 + 0.05 * bob).toFixed(3);
+      ctaArr.style.transform = `translate(${dx}px, ${dy}px) scale(${scA})`;
+    } else {
+      ctaArr.style.display = 'none';
+    }
   }
 }
 

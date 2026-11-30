@@ -135,6 +135,8 @@ def audit_ai_library(lib_dir: str, out_sheet_jpg: str | None = None) -> dict:
         warnings = []
         if info["duration"] < 3.5:
             warnings.append("时长偏短(<3.5s)，长口播需开启 --loop-tail 循环")
+        if min(info["width"], info["height"]) < 720:
+            warnings.append(f"分辨率偏低({info['width']}x{info['height']}，短边<720px，疑似标清预览版)，建议在平台导出1080P超清")
         entry = {"file": fn, "path": full, **info, "warnings": warnings}
         items.append(entry)
 
@@ -347,14 +349,28 @@ def render_preview_grid(scene_url: str, out_jpg: str, ratio: str = "9x16", scene
         keyframes = [(1.80, "S1 1.8s"), (5.50, "S2 5.5s"), (13.80, "S3 13.8s")]
 
     os.makedirs(os.path.dirname(out_jpg), exist_ok=True)
+    trans_keyframes = []
+    if scenes and len(scenes) > 1:
+        for idx in range(1, len(scenes)):
+            st = float(scenes[idx].get("start", 0.0))
+            prev_id = scenes[idx - 1].get("id", f"S{idx}")
+            cur_id = scenes[idx].get("id", f"S{idx+1}")
+            trans_keyframes.append((max(0.0, round(st - 0.08, 3)), f"{prev_id}->{cur_id} 前"))
+            trans_keyframes.append((round(st + 0.14, 3), f"{prev_id}->{cur_id} 中"))
+            trans_keyframes.append((round(st + 0.36, 3), f"{prev_id}->{cur_id} 后"))
+
     proc, ws_url = _launch_browser(width, height)
     frames = []
+    trans_frames = []
     try:
         cdp = SimpleCDP(ws_url)
         _setup_page(cdp, scene_url, width, height)
         for t, label in keyframes:
             raw = _capture(cdp, t, fmt="png")
             frames.append((raw, label))
+        for t, label in trans_keyframes:
+            raw = _capture(cdp, t, fmt="png")
+            trans_frames.append((raw, label))
         cdp.close()
     finally:
         proc.kill()
@@ -378,6 +394,24 @@ def render_preview_grid(scene_url: str, out_jpg: str, ratio: str = "9x16", scene
         draw.rectangle([x, y + th, x + tw, y + th + bar_h], fill=(16, 62, 52))
         draw.text((x + 10, y + th + 5), label, fill=(255, 224, 102), font=font)
     sheet.save(out_jpg, "JPEG", quality=92)
+
+    if trans_frames:
+        t_out = os.path.join(os.path.dirname(out_jpg), f"preview_transitions_{ratio}.jpg")
+        t_tw, t_th = (216, 384) if ratio == "9x16" else (448, 252)
+        t_cols = 6 if ratio == "9x16" else 3
+        t_rows = (len(trans_frames) + t_cols - 1) // t_cols
+        t_sheet = Image.new("RGB", (t_cols * t_tw + (t_cols + 1) * pad, t_rows * (t_th + bar_h) + (t_rows + 1) * pad), (24, 28, 36))
+        t_draw = ImageDraw.Draw(t_sheet)
+        for idx, (raw, label) in enumerate(trans_frames):
+            r, c = divmod(idx, t_cols)
+            x = pad + c * (t_tw + pad)
+            y = pad + r * (t_th + bar_h + pad)
+            im = Image.open(io.BytesIO(raw)).convert("RGB").resize((t_tw, t_th), Image.Resampling.LANCZOS)
+            t_sheet.paste(im, (x, y))
+            t_draw.rectangle([x, y + t_th, x + t_tw, y + t_th + bar_h], fill=(22, 42, 68))
+            t_draw.text((x + 8, y + t_th + 5), label, fill=(255, 224, 102), font=font)
+        t_sheet.save(t_out, "JPEG", quality=90)
+
     return out_jpg
 
 
@@ -422,6 +456,9 @@ def _scene_cache_sig(project_dir: str, tpl_file: str, cfg: dict, idx: int, ratio
         "viewport_ratio": cfg.get("viewport_ratio", "16:9"),
         "frame_copy": cfg.get("frame_copy"),
         "brand": cfg.get("brand"),
+        "sub_bottom": cfg.get("sub_bottom"),
+        "cta_arrow": cfg.get("cta_arrow"),
+        "cta_arrow_start": cfg.get("cta_arrow_start"),
         "sc": sc,
         "prev_id": prev_sc.get("id") if prev_sc else None,
         "next_trans": next_sc.get("trans_in") if next_sc else None,

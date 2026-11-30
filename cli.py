@@ -62,11 +62,16 @@ def main():
     p_ref.add_argument("--project", default="", help="Optional project ID to apply the extracted scene skeleton into")
     p_ref.add_argument("--extract-audio", action="store_true", help="Also extract reference audio to audio/bgm_ref.wav")
 
-    p_vo = sub.add_parser("build-vo", help="Audio-First: synthesize +0% natural VO, extract WordBoundary cues & set scene timings")
+    p_vo = sub.add_parser("build-vo", help="Audio-First: synthesize +0%% natural VO, extract WordBoundary cues & set scene timings")
     p_vo.add_argument("--project", required=True)
     p_vo.add_argument("--voice", default="", help="Optional edge-tts voice override")
-    p_vo.add_argument("--rate", default="+0%", help="Speech rate (default +0% natural broadcast speed)")
+    p_vo.add_argument("--rate", default="+0%", help="Speech rate (default +0%% natural broadcast speed)")
     p_vo.add_argument("--breath", type=float, default=0.42, help="Natural breath gap between scenes in seconds")
+
+    p_pa = sub.add_parser("prep-asset", help="Auto-trim brand logo padding or remove solid black/white background from product box image")
+    p_pa.add_argument("--project", required=True)
+    p_pa.add_argument("--role", required=True, choices=["logo", "box"])
+    p_pa.add_argument("--file", required=True, help="Source PNG/JPG image path")
 
     p_chk = sub.add_parser("check", help="Run multi-category advertising law compliance check")
     p_chk.add_argument("--project", required=True)
@@ -162,6 +167,66 @@ def main():
         save_project_config(pid, cfg)
         wav_path = build_preview_audio_wav(pdir, cfg)
         print(json.dumps({"ok": True, "project_id": pid, "preview_wav": wav_path, **report}, ensure_ascii=False, indent=2))
+        return
+
+    if args.cmd == "prep-asset":
+        from collections import deque
+        from PIL import Image
+
+        pid = safe_id(args.project)
+        pdir = project_path(pid)
+        cfg = load_project_config(pid)
+        off_dir = os.path.join(pdir, "assets", "official")
+        os.makedirs(off_dir, exist_ok=True)
+        im = Image.open(args.file).convert("RGBA")
+
+        if args.role == "logo":
+            bbox = im.getbbox()
+            if bbox:
+                im = im.crop(bbox)
+            out_rel = "assets/official/brand_logo.png"
+            out_abs = os.path.join(pdir, out_rel)
+            im.save(out_abs)
+            cfg.setdefault("brand", {})["corner_logo"] = out_rel
+            save_project_config(pid, cfg)
+            print(json.dumps({"ok": True, "role": "logo", "saved": out_abs, "size": list(im.size)}, ensure_ascii=False))
+            return
+
+        # role == "box": flood-fill remove solid black or white outer background
+        w, h = im.size
+        px = im.load()
+        corners = [px[0, 0], px[w - 1, 0], px[0, h - 1], px[w - 1, h - 1]]
+        is_black_bg = all(c[3] > 200 and c[0] < 24 and c[1] < 24 and c[2] < 24 for c in corners)
+        is_white_bg = all(c[3] > 200 and c[0] > 240 and c[1] > 240 and c[2] > 240 for c in corners)
+        if is_black_bg or is_white_bg:
+            vis = [[False] * w for _ in range(h)]
+            q = deque()
+            for x in range(w):
+                q.append((x, 0))
+                q.append((x, h - 1))
+            for y in range(h):
+                q.append((0, y))
+                q.append((w - 1, y))
+            while q:
+                x, y = q.popleft()
+                if x < 0 or x >= w or y < 0 or y >= h or vis[y][x]:
+                    continue
+                r, g, b, a = px[x, y]
+                hit = (r < 24 and g < 24 and b < 24) if is_black_bg else (r > 240 and g > 240 and b > 240)
+                if hit:
+                    vis[y][x] = True
+                    px[x, y] = (0, 0, 0, 0)
+                    q.append((x + 1, y))
+                    q.append((x - 1, y))
+                    q.append((x, y + 1))
+                    q.append((x, y - 1))
+        bbox = im.getbbox()
+        if bbox:
+            im = im.crop(bbox)
+        out_rel = "assets/official/product_box.png"
+        out_abs = os.path.join(pdir, out_rel)
+        im.save(out_abs)
+        print(json.dumps({"ok": True, "role": "box", "bg_stripped": "black" if is_black_bg else ("white" if is_white_bg else "none"), "saved": out_abs, "size": list(im.size)}, ensure_ascii=False))
         return
 
     if args.cmd == "check":

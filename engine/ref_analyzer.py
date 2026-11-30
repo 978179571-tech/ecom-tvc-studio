@@ -179,21 +179,21 @@ def _suggest_scene_skeleton(cuts: list[float], layout_mode: str = "dynamic") -> 
     for i in range(n):
         st, en = cuts[i], cuts[i + 1]
         if i == 0:
-            stype, title, sub_s, trans = "hero_hook", "痛点钩子1 · 真实场景直击", "pain_q", "none"
+            stype, title, sub_s, trans = "hero_hook", "痛点钩子1 · 真实场景直击", "clean_bold", "none"
         elif i == 1 and n >= 6:
-            stype, title, sub_s, trans = "hero_hook", "痛点钩子2 · 症状递进冲击", "pain_stomp3", "whip_zoom"
+            stype, title, sub_s, trans = "hero_hook", "痛点钩子2 · 症状递进冲击", "clean_bold", "whip_zoom"
         elif i == 2 and n >= 7:
-            stype, title, sub_s, trans = "hero_hook", "痛点钩子3 · 紧迫警示收束", "pain_urgent", "whip_zoom"
+            stype, title, sub_s, trans = "hero_hook", "痛点钩子3 · 紧迫警示收束", "clean_bold", "whip_zoom"
         elif i == n - 1:
-            stype, title, sub_s, trans = "brand_finale", "修护收尾与品牌落版", "pro_glass", "dissolve"
+            stype, title, sub_s, trans = "brand_finale", "修护收尾与品牌落版", "clean_bold", "dissolve"
         elif (i == 3 and n >= 7) or (i == 1 and n < 6):
-            stype, title, sub_s, trans = "proof_spec", "产品高光亮相 · 官方多图参考动态展台", "pro_glass", "optical_flash"
+            stype, title, sub_s, trans = "proof_spec", "产品高光亮相 · 官方多图参考动态展台", "clean_bold", "optical_flash"
         elif i == max(2, n // 2):
-            stype, title, sub_s, trans = "data_hud", "核心3D微距机理可视化", "pro_glass", "dissolve"
+            stype, title, sub_s, trans = "data_hud", "核心3D微距机理可视化", "clean_bold", "dissolve"
         elif i == max(3, n // 2 + 1) and n >= 6:
-            stype, title, sub_s, trans = "orbit_cards", "多场景适用人群 · 3D轮播聚焦", "pro_glass", "dissolve"
+            stype, title, sub_s, trans = "orbit_cards", "多场景适用人群 · 3D轮播聚焦", "clean_bold", "dissolve"
         else:
-            stype, title, sub_s, trans = "custom_card", f"第 {i + 1} 幕卖点与实证承接", "pro_glass", "dissolve"
+            stype, title, sub_s, trans = "custom_card", f"第 {i + 1} 幕卖点与实证承接", "clean_bold", "dissolve"
         scenes.append({
             "id": f"s{i + 1:02d}",
             "frame_slot": f"s{i + 1:02d}",

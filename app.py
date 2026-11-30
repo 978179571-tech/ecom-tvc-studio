@@ -213,8 +213,8 @@ def create_project_dir(new_id: str, new_name: str, category: str = "general", mo
             },
         ],
         "audio": {
-            "enable_bgm": True,
-            "enable_sfx": True,
+            "enable_bgm": False,
+            "enable_sfx": False,
             "enable_vo": True,
             "voice": voice,
             "voice_rate": "+0%",
