@@ -143,6 +143,9 @@ def create_project_dir(new_id: str, new_name: str, category: str = "general", mo
         "category": category,
         "duration": 26.0,
         "fps": 24,
+        "sub_font_size": 56,
+        "sub_bottom": 220,
+        "cta_arrow": False,
         "frame_copy": {
             "top_left": "核心痛点直击",
             "top_right": "专研修护方案",
@@ -159,7 +162,7 @@ def create_project_dir(new_id: str, new_name: str, category: str = "general", mo
             "approval_no": "",
             "function_1": "核心卖点 1",
             "function_2": "核心卖点 2",
-            "compliance_footer": footer,
+            "compliance_footer": "",
         },
         "scenes": [
             {

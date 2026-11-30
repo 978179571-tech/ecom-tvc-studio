@@ -468,94 +468,20 @@ def build_preview_audio_wav(project_dir: str, cfg: dict, log_cb=None) -> str:
 
     bgm_path = os.path.join(project_dir, "audio", "bgm_ref.wav")
     if enable_bgm:
-        bed = _build_seamless_bgm(bgm_path, target_dur, gain=bgm_gain, category=category, bgm_mode=bgm_mode)
+        bgm_bed = _build_seamless_bgm(bgm_path, target_dur, gain=bgm_gain, category=category, bgm_mode=bgm_mode)
         if cfg.get("scenes"):
-            bed = _apply_emotional_bgm_curve(bed, cfg.get("scenes") or [])
+            bgm_bed = _apply_emotional_bgm_curve(bgm_bed, cfg.get("scenes") or [])
     else:
-        bed = np.zeros((target_n, 2), dtype=np.float32)
+        bgm_bed = np.zeros((target_n, 2), dtype=np.float32)
 
-    if enable_sfx:
-        sfx_dir = os.path.join(project_dir, "audio", "sfx")
-        if cfg.get("template_mode") in ("dynamic", "ref_frame") or cfg.get("scenes"):
-            scenes = cfg.get("scenes") or []
-            thump = _synth_pain_thump()
-            pop_lo, pop_hi = _synth_pop(280.0, 580.0), _synth_pop(340.0, 700.0)
-            laser = _synth_laser_sweep()
-            for idx, sc in enumerate(scenes):
-                st = float(sc.get("start", 0.0))
-                en = float(sc.get("end", st + 3.0))
-                stype = sc.get("type", "custom_card")
-                sub_style = sc.get("sub_style", "")
-                trans_in = sc.get("trans_in", "")
-                vp_mode = sc.get("vp_mode", "")
-
-                if idx > 0:
-                    if trans_in == "optical_flash":
-                        _add_stereo(bed, _synth_riser(0.65, 220.0, 1350.0), max(0.0, st - 0.58), gain=0.46 * sfx_scale)
-                        _add_stereo(bed, _synth_bloom(1.35), st, gain=0.52 * sfx_scale)
-                    else:
-                        _add_real_sfx(bed, os.path.join(sfx_dir, "sfx_03.wav" if idx % 2 else "sfx_06.wav"), max(0.0, st - 0.12), gain=0.38 * sfx_scale)
-
-                if sc.get("pip_loupe"):
-                    _add_stereo(bed, _synth_ding(1567.98, 0.32), st + 0.35, gain=0.36 * sfx_scale, pan=0.28)
-                if vp_mode == "wipe_compare" or sc.get("wipe_compare"):
-                    _add_stereo(bed, laser, st + 0.45, gain=0.42 * sfx_scale)
-
-                if sub_style == "pain_stomp3":
-                    stomp_cues = sc.get("stomp_cues") or [0.16, 1.05, 1.95]
-                    pans = [-0.25, 0.0, 0.25]
-                    for ci_s, dt_s in enumerate(stomp_cues[:3]):
-                        pn = pans[ci_s] if ci_s < len(pans) else 0.0
-                        _add_stereo(bed, thump, st + float(dt_s), gain=0.54 * sfx_scale, pan=pn)
-                        _add_stereo(bed, pop_hi, st + float(dt_s), gain=0.38 * sfx_scale, pan=pn)
-                elif stype == "hero_hook" or sc.get("pain_fx"):
-                    _add_stereo(bed, thump, st + min(0.85, (en - st) * 0.28), gain=0.52 * sfx_scale)
-                    if en - st > 2.2:
-                        _add_stereo(bed, thump, st + 1.65, gain=0.38 * sfx_scale)
-                elif vp_mode in ("split3", "coverflow3") or stype == "orbit_cards":
-                    dur_s = en - st
-                    fcues = sc.get("focus_cues") or [0.10, dur_s * 0.36, dur_s * 0.64, dur_s * 0.85]
-                    _add_stereo(bed, pop_lo, st + float(fcues[0]), gain=0.46 * sfx_scale, pan=-0.30)
-                    if len(fcues) > 1:
-                        _add_real_sfx(bed, os.path.join(sfx_dir, "sfx_05.wav"), st + float(fcues[1]) - 0.05, gain=0.36 * sfx_scale)
-                        _add_stereo(bed, pop_hi, st + float(fcues[1]), gain=0.46 * sfx_scale, pan=0.0)
-                    if len(fcues) > 2:
-                        _add_real_sfx(bed, os.path.join(sfx_dir, "sfx_05.wav"), st + float(fcues[2]) - 0.05, gain=0.36 * sfx_scale)
-                        _add_stereo(bed, pop_lo, st + float(fcues[2]), gain=0.46 * sfx_scale, pan=0.30)
-                    if len(fcues) > 3:
-                        _add_stereo(bed, _synth_bloom(1.25), st + float(fcues[3]), gain=0.45 * sfx_scale)
-                elif stype in ("data_hud", "split_contrast", "custom_card"):
-                    _add_stereo(bed, pop_lo, st + 0.55, gain=0.45 * sfx_scale, pan=-0.2)
-                    if en - st > 2.0:
-                        _add_stereo(bed, pop_hi, st + 1.25, gain=0.45 * sfx_scale, pan=0.2)
-                elif stype == "proof_spec":
-                    _add_stereo(bed, _synth_ding(1174.66), st + 0.55, gain=0.44 * sfx_scale)
-                    _add_stereo(bed, _synth_ding(1396.91), st + 1.35, gain=0.46 * sfx_scale)
-                elif stype == "brand_finale":
-                    _add_stereo(bed, _synth_bloom(1.55), st + 0.20, gain=0.46 * sfx_scale)
-                    _add_stereo(bed, _synth_ding(1046.50, 0.45), st + 0.95, gain=0.38 * sfx_scale)
-        else:
-            scene_timings = cfg.get("scene_timings")
-            mt = lambda ts: map_canonical_to_real(ts, scene_timings)
-            for ts, fn, g in [
-                (3.68, "sfx_03.wav", 0.36), (7.38, "sfx_03.wav", 0.36),
-                (11.08, "sfx_03.wav", 0.44), (15.08, "sfx_01.wav", 0.34),
-                (18.28, "sfx_06.wav", 0.42), (23.10, "sfx_05.wav", 0.34),
-                (29.88, "sfx_06.wav", 0.48), (34.28, "sfx_05.wav", 0.38),
-                (38.98, "sfx_06.wav", 0.44),
-            ]:
-                _add_real_sfx(bed, os.path.join(sfx_dir, fn), mt(ts), gain=g * sfx_scale)
-
-    fi, fo = int(0.30 * SR), min(len(bed), int(1.60 * SR))
-    if fi > 0 and len(bed) >= fi:
-        bed[:fi] *= np.linspace(0.0, 1.0, fi, dtype=np.float32)[:, None]
-    if fo > 0 and len(bed) >= fo:
-        bed[-fo:] *= np.linspace(1.0, 0.0, fo, dtype=np.float32)[:, None]
-
+    # Build VO track first so SFX engine can apply narration-clarity ducking
+    vo_track = np.zeros(target_n, dtype=np.float32)
+    duck_mask = np.zeros(target_n, dtype=np.float32)
     if enable_vo:
+        vo_cfg = audio_cfg
         if (cfg.get("template_mode") in ("dynamic", "ref_frame") or cfg.get("scenes")) and not audio_cfg.get("vo_lines"):
-            audio_cfg = dict(audio_cfg)
-            audio_cfg["vo_lines"] = [
+            vo_cfg = dict(audio_cfg)
+            vo_cfg["vo_lines"] = [
                 {
                     "id": sc.get("id", f"s{i + 1:02d}"),
                     "start": float(sc.get("start", 0.0)) + 0.14,
@@ -565,13 +491,115 @@ def build_preview_audio_wav(project_dir: str, cfg: dict, log_cb=None) -> str:
                 for i, sc in enumerate(cfg.get("scenes") or [])
                 if str(sc.get("vo_text", "")).strip()
             ]
-        vo_track, duck_mask = asyncio.run(_build_vo_track(project_dir, audio_cfg, target_n, category=category))
+        vo_track, duck_mask = asyncio.run(_build_vo_track(project_dir, vo_cfg, target_n, category=category))
+
+    sfx_bed = np.zeros((target_n, 2), dtype=np.float32)
+    if enable_sfx:
+        sfx_mode = str(audio_cfg.get("sfx_engine") or "library").lower()
+        use_legacy = sfx_mode == "legacy_synth"
+        if not use_legacy:
+            from engine.sfx_engine import render_sfx_bed
+            repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            sfx_bed, sfx_plan = render_sfx_bed(
+                project_dir=project_dir,
+                cfg=cfg,
+                repo_root=repo_root,
+                target_n=target_n,
+                sr=SR,
+                sfx_scale=sfx_scale,
+                vo_duck_mask=duck_mask if enable_vo else None,
+            )
+            if log_cb:
+                if sfx_plan.get("library_ok"):
+                    log_cb(f"本地音效库混音完成：命中 {sfx_plan.get('selected_count', 0)} 个事件（缺口 {sfx_plan.get('gap_count', 0)}）")
+                else:
+                    log_cb("本地音效库未就绪（请运行 cli.py sfx-sync），本轮音效保持静音并已记录原因")
+        else:
+            bed = sfx_bed
+            sfx_dir = os.path.join(project_dir, "audio", "sfx")
+            if cfg.get("template_mode") in ("dynamic", "ref_frame") or cfg.get("scenes"):
+                scenes = cfg.get("scenes") or []
+                thump = _synth_pain_thump()
+                pop_lo, pop_hi = _synth_pop(280.0, 580.0), _synth_pop(340.0, 700.0)
+                laser = _synth_laser_sweep()
+                for idx, sc in enumerate(scenes):
+                    st = float(sc.get("start", 0.0))
+                    en = float(sc.get("end", st + 3.0))
+                    stype = sc.get("type", "custom_card")
+                    sub_style = sc.get("sub_style", "")
+                    trans_in = sc.get("trans_in", "")
+                    vp_mode = sc.get("vp_mode", "")
+
+                    if idx > 0:
+                        if trans_in == "optical_flash":
+                            _add_stereo(bed, _synth_riser(0.65, 220.0, 1350.0), max(0.0, st - 0.58), gain=0.46 * sfx_scale)
+                            _add_stereo(bed, _synth_bloom(1.35), st, gain=0.52 * sfx_scale)
+                        else:
+                            _add_real_sfx(bed, os.path.join(sfx_dir, "sfx_03.wav" if idx % 2 else "sfx_06.wav"), max(0.0, st - 0.12), gain=0.38 * sfx_scale)
+
+                    if sc.get("pip_loupe"):
+                        _add_stereo(bed, _synth_ding(1567.98, 0.32), st + 0.35, gain=0.36 * sfx_scale, pan=0.28)
+                    if vp_mode == "wipe_compare" or sc.get("wipe_compare"):
+                        _add_stereo(bed, laser, st + 0.45, gain=0.42 * sfx_scale)
+
+                    if sub_style == "pain_stomp3":
+                        stomp_cues = sc.get("stomp_cues") or [0.16, 1.05, 1.95]
+                        pans = [-0.25, 0.0, 0.25]
+                        for ci_s, dt_s in enumerate(stomp_cues[:3]):
+                            pn = pans[ci_s] if ci_s < len(pans) else 0.0
+                            _add_stereo(bed, thump, st + float(dt_s), gain=0.54 * sfx_scale, pan=pn)
+                            _add_stereo(bed, pop_hi, st + float(dt_s), gain=0.38 * sfx_scale, pan=pn)
+                    elif stype == "hero_hook" or sc.get("pain_fx"):
+                        _add_stereo(bed, thump, st + min(0.85, (en - st) * 0.28), gain=0.52 * sfx_scale)
+                        if en - st > 2.2:
+                            _add_stereo(bed, thump, st + 1.65, gain=0.38 * sfx_scale)
+                    elif vp_mode in ("split3", "coverflow3") or stype == "orbit_cards":
+                        dur_s = en - st
+                        fcues = sc.get("focus_cues") or [0.10, dur_s * 0.36, dur_s * 0.64, dur_s * 0.85]
+                        _add_stereo(bed, pop_lo, st + float(fcues[0]), gain=0.46 * sfx_scale, pan=-0.30)
+                        if len(fcues) > 1:
+                            _add_real_sfx(bed, os.path.join(sfx_dir, "sfx_05.wav"), st + float(fcues[1]) - 0.05, gain=0.36 * sfx_scale)
+                            _add_stereo(bed, pop_hi, st + float(fcues[1]), gain=0.46 * sfx_scale, pan=0.0)
+                        if len(fcues) > 2:
+                            _add_real_sfx(bed, os.path.join(sfx_dir, "sfx_05.wav"), st + float(fcues[2]) - 0.05, gain=0.36 * sfx_scale)
+                            _add_stereo(bed, pop_lo, st + float(fcues[2]), gain=0.46 * sfx_scale, pan=0.30)
+                        if len(fcues) > 3:
+                            _add_stereo(bed, _synth_bloom(1.25), st + float(fcues[3]), gain=0.45 * sfx_scale)
+                    elif stype in ("data_hud", "split_contrast", "custom_card"):
+                        _add_stereo(bed, pop_lo, st + 0.55, gain=0.45 * sfx_scale, pan=-0.2)
+                        if en - st > 2.0:
+                            _add_stereo(bed, pop_hi, st + 1.25, gain=0.45 * sfx_scale, pan=0.2)
+                    elif stype == "proof_spec":
+                        _add_stereo(bed, _synth_ding(1174.66), st + 0.55, gain=0.44 * sfx_scale)
+                        _add_stereo(bed, _synth_ding(1396.91), st + 1.35, gain=0.46 * sfx_scale)
+                    elif stype == "brand_finale":
+                        _add_stereo(bed, _synth_bloom(1.55), st + 0.20, gain=0.46 * sfx_scale)
+                        _add_stereo(bed, _synth_ding(1046.50, 0.45), st + 0.95, gain=0.38 * sfx_scale)
+            else:
+                scene_timings = cfg.get("scene_timings")
+                mt = lambda ts: map_canonical_to_real(ts, scene_timings)
+                for ts, fn, g in [
+                    (3.68, "sfx_03.wav", 0.36), (7.38, "sfx_03.wav", 0.36),
+                    (11.08, "sfx_03.wav", 0.44), (15.08, "sfx_01.wav", 0.34),
+                    (18.28, "sfx_06.wav", 0.42), (23.10, "sfx_05.wav", 0.34),
+                    (29.88, "sfx_06.wav", 0.48), (34.28, "sfx_05.wav", 0.38),
+                    (38.98, "sfx_06.wav", 0.44),
+                ]:
+                    _add_real_sfx(bed, os.path.join(sfx_dir, fn), mt(ts), gain=g * sfx_scale)
+
+    fi, fo = int(0.30 * SR), min(len(bgm_bed), int(1.60 * SR))
+    if fi > 0 and len(bgm_bed) >= fi:
+        bgm_bed[:fi] *= np.linspace(0.0, 1.0, fi, dtype=np.float32)[:, None]
+    if fo > 0 and len(bgm_bed) >= fo:
+        bgm_bed[-fo:] *= np.linspace(1.0, 0.0, fo, dtype=np.float32)[:, None]
+
+    if enable_vo:
         k = np.ones(int(0.15 * SR), dtype=np.float32) / int(0.15 * SR)
         smooth_duck = np.convolve(duck_mask, k, mode="same")
-        bed_gain = (0.78 - 0.38 * smooth_duck)[:, None]
-        mix = bed * bed_gain + np.stack([vo_track, vo_track], axis=1) * 1.06
+        bgm_gain_env = (0.78 - 0.38 * smooth_duck)[:, None]
+        mix = bgm_bed * bgm_gain_env + sfx_bed + np.stack([vo_track, vo_track], axis=1) * 1.06
     else:
-        mix = bed
+        mix = bgm_bed + sfx_bed
 
     pk = float(np.max(np.abs(mix))) if len(mix) else 0.0
     if pk > 0.96:

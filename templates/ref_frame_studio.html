@@ -202,14 +202,15 @@
     overflow: visible;
   }
   #fq-box {
-    height: 222px; width: auto; max-width: 192px; object-fit: contain;
+    height: 214px; width: auto; max-width: 145px; object-fit: contain;
     z-index: 1;
     filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.16));
   }
   #fq-bottle {
-    height: 196px; width: auto; object-fit: contain;
+    height: 194px; width: auto; max-width: 110px; object-fit: contain;
     z-index: 2;
-    mix-blend-mode: multiply;
+    margin-left: 8px; margin-top: 16px;
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.18));
   }
   #corner-brand-logo {
     position: absolute; left: 44px; top: 54px; z-index: 60;
@@ -230,7 +231,10 @@
     color: #1F242D; font-size: 20px; font-weight: 700; line-height: 1.26;
   }
   #fq-text .fq-head {
-    font-size: 22px; font-weight: 900; color: #8A5A10; letter-spacing: 0.02em;
+    font-size: 28px; font-weight: 900; color: #8A5A10; letter-spacing: 0.02em; line-height: 1.24;
+  }
+  #fq-text .fq-title {
+    font-size: 28px; font-weight: 900; color: #111827; letter-spacing: 0.01em; line-height: 1.24; margin: 3px 0 4px;
   }
   #fq-text .fq-line {
     word-break: break-all;
@@ -656,11 +660,97 @@ function buildSceneHTML(sc, prefix) {
       </div>`;
   }
 
+  let chartAxisHtml = '';
+  if (sc.chart_axis) {
+    const ca = sc.chart_axis;
+    const ticks = Array.isArray(ca.ticks) ? ca.ticks : ['1','5','10','18','30','45','60','70'];
+    const yAxisPct = parseFloat(ca.axis_y ?? 62.4);
+    const xStartPct = parseFloat(ca.x_start ?? 11.8);
+    const xEndPct = parseFloat(ca.x_end ?? 87.2);
+    chartAxisHtml = `
+      <div id="${prefix}-chart-axis" style="position:absolute; inset:0; z-index:21; pointer-events:none; opacity:0;">
+        ${ca.top_badge ? `
+          <div style="position:absolute; left:50%; top:136px; transform:translateX(-50%); padding:12px 46px; border-radius:999px; background:linear-gradient(90deg, #E53935, #FF6F00); border:2.5px solid rgba(255,255,255,0.90); color:#FFFFFF; font-family:'Noto Sans SC Black','Noto Sans SC',sans-serif; font-size:42px; font-weight:900; letter-spacing:0.06em; box-shadow:0 10px 28px rgba(0,0,0,0.28); white-space:nowrap;">${esc(ca.top_badge)}</div>` : ''}
+        ${ca.top_title ? `
+          <div style="position:absolute; left:0; right:0; top:226px; text-align:center; color:#FFFFFF; font-family:'Noto Sans SC Black','Noto Sans SC',sans-serif; font-size:58px; font-weight:900; letter-spacing:0.04em; text-shadow:0 4px 16px rgba(10,56,120,0.55);">${esc(ca.top_title)}</div>` : ''}
+        ${ca.y_label ? `
+          <div style="position:absolute; left:5.8%; top:14.2%; padding:6px 20px; border-radius:999px; background:rgba(14,76,158,0.62); border:1.5px solid rgba(255,255,255,0.65); color:#FFFFFF; font-family:'Noto Sans SC Black','Noto Sans SC',sans-serif; font-size:30px; font-weight:900; letter-spacing:0.04em; box-shadow:0 4px 14px rgba(8,40,96,0.35);">${esc(ca.y_label)}</div>` : ''}
+        ${ticks.map((tk, ti) => {
+          const xp = ticks.length > 1 ? xStartPct + (xEndPct - xStartPct) * (ti / (ticks.length - 1)) : 50;
+          const isWarn = String(tk) === String(ca.highlight_tick || '30');
+          return `<div style="position:absolute; left:${xp.toFixed(2)}%; top:${yAxisPct.toFixed(2)}%; transform:translateX(-50%); color:${isWarn ? '#FFE066' : '#FFFFFF'}; font-family:'Noto Sans SC Black','Noto Sans SC',sans-serif; font-size:${isWarn ? 46 : 40}px; font-weight:900; text-shadow:0 3px 10px rgba(6,36,88,0.85), 0 0 2px rgba(6,36,88,0.9); line-height:1;">${esc(tk)}</div>`;
+        }).join('')}
+        ${ca.caption ? `
+          <div style="position:absolute; left:0; right:0; top:${(yAxisPct + 4.0).toFixed(2)}%; text-align:center; color:#FFFFFF; font-family:'Noto Sans SC Black','Noto Sans SC',sans-serif; font-size:36px; font-weight:900; letter-spacing:0.05em; text-shadow:0 3px 12px rgba(6,36,88,0.78);">${esc(ca.caption)}</div>` : ''}
+      </div>`;
+  }
+
+  let loupeCuesHtml = '';
+  if (Array.isArray(sc.loupe_cues) && sc.loupe_cues.length) {
+    loupeCuesHtml = `
+      <svg id="${prefix}-lc-svg" viewBox="0 0 ${vpW} ${vpH}" width="${vpW}" height="${vpH}" style="position:absolute; inset:0; z-index:21; pointer-events:none; opacity:0;">
+        <line id="${prefix}-lc-line" x1="0" y1="0" x2="0" y2="0" stroke="rgba(255,224,130,0.92)" stroke-width="4" stroke-dasharray="9 6" />
+        <circle id="${prefix}-lc-dot" cx="0" cy="0" r="14" fill="rgba(255,224,130,0.28)" stroke="#FFE082" stroke-width="4" />
+      </svg>
+      <div id="${prefix}-lc-wrap" style="position:absolute; width:380px; height:380px; border-radius:50%; overflow:hidden; border:6px solid #FFE082; box-shadow:0 20px 52px rgba(0,0,0,0.52), 0 0 0 3px rgba(180,120,20,0.55), inset 0 0 28px rgba(255,255,255,0.35); z-index:22; background:#F8F6F0; opacity:0; pointer-events:none;">
+        <img id="${prefix}-lc-img" style="position:absolute; left:0; top:0; width:${vpW}px; height:${vpH}px; max-width:none; max-height:none; object-fit:cover; transform-origin:0 0; will-change:transform;" />
+        <div style="position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle at 30% 24%, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0.05) 38%, transparent 65%); pointer-events:none;"></div>
+        <div id="${prefix}-lc-label" style="position:absolute; left:0; right:0; bottom:18px; text-align:center; pointer-events:none; display:none;"><span id="${prefix}-lc-label-txt" style="padding:7px 22px; border-radius:999px; background:rgba(20,16,12,0.88); border:2px solid #FFE082; color:#FFE066; font-family:'Noto Sans SC Black','Noto Sans SC',sans-serif; font-size:28px; font-weight:900; letter-spacing:0.04em; box-shadow:0 4px 14px rgba(0,0,0,0.45);"></span></div>
+      </div>`;
+  }
+
+  let brollSplitHtml = '';
+  if (sc.broll_split) {
+    const bs = sc.broll_split;
+    brollSplitHtml = `
+      <div id="${prefix}-bs-backdrop" style="position:absolute; inset:0; z-index:23; background:rgba(10,18,34,0.46); backdrop-filter:blur(5px); opacity:0; pointer-events:none;"></div>
+      <div id="${prefix}-bs-top" style="position:absolute; left:48px; right:48px; top:185px; height:500px; border-radius:28px; overflow:hidden; border:4px solid rgba(255,224,130,0.92); box-shadow:0 24px 54px rgba(0,0,0,0.52); z-index:24; background:#0F1E34; opacity:0; pointer-events:none;">
+        <img src="${esc(bs.top_img || '')}" style="width:100%; height:100%; object-fit:cover;" />
+        <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(8,20,42,0.08) 0%, transparent 48%, rgba(8,20,42,0.86) 100%);"></div>
+        <div style="position:absolute; left:26px; top:24px; padding:10px 32px; border-radius:999px; background:linear-gradient(90deg, #D4941A, #F5C542); color:#1A1205; font-family:'Noto Sans SC Black','Noto Sans SC',sans-serif; font-size:48px; font-weight:900; box-shadow:0 6px 18px rgba(0,0,0,0.35);">${esc(bs.top_tag || '补软骨')}</div>
+        <div style="position:absolute; left:28px; right:28px; bottom:24px; color:#FFFFFF; font-family:'Noto Sans SC Black','Noto Sans SC',sans-serif; font-size:52px; font-weight:900; letter-spacing:0.02em; text-shadow:0 4px 16px rgba(0,0,0,0.88);">${esc(bs.top_desc || '')}</div>
+      </div>
+      <div id="${prefix}-bs-bot" style="position:absolute; left:48px; right:48px; top:715px; height:500px; border-radius:28px; overflow:hidden; border:4px solid rgba(144,202,249,0.92); box-shadow:0 24px 54px rgba(0,0,0,0.52); z-index:24; background:#0F1E34; opacity:0; pointer-events:none;">
+        <img src="${esc(bs.bot_img || '')}" style="width:100%; height:100%; object-fit:cover;" />
+        <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(8,20,42,0.08) 0%, transparent 48%, rgba(8,20,42,0.86) 100%);"></div>
+        <div style="position:absolute; right:26px; top:24px; padding:10px 32px; border-radius:999px; background:linear-gradient(90deg, #1565C0, #42A5F5); color:#FFFFFF; font-family:'Noto Sans SC Black','Noto Sans SC',sans-serif; font-size:48px; font-weight:900; box-shadow:0 6px 18px rgba(0,0,0,0.35);">${esc(bs.bot_tag || '护关节')}</div>
+        <div style="position:absolute; left:28px; right:28px; bottom:24px; color:#FFFFFF; font-family:'Noto Sans SC Black','Noto Sans SC',sans-serif; font-size:52px; font-weight:900; letter-spacing:0.02em; text-shadow:0 4px 16px rgba(0,0,0,0.88);">${esc(bs.bot_desc || '')}</div>
+      </div>`;
+  }
+
+  let triBadgesHtml = '';
+  if (Array.isArray(sc.tri_badges) && sc.tri_badges.length) {
+    const iconSvg = (kind) => {
+      if (kind === 'calcium') {
+        return `<svg viewBox="0 0 48 48" width="76" height="76"><circle cx="24" cy="24" r="22" fill="url(#ic-ca)"/><defs><linearGradient id="ic-ca" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E3F2FD"/><stop offset="100%" stop-color="#90CAF9"/></linearGradient></defs><text x="24" y="30" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="19" font-weight="900" fill="#0D47A1">Ca</text></svg>`;
+      }
+      if (kind === 'vd3') {
+        return `<svg viewBox="0 0 48 48" width="76" height="76"><circle cx="24" cy="24" r="22" fill="url(#ic-d3)"/><defs><linearGradient id="ic-d3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF3C4"/><stop offset="100%" stop-color="#FFB300"/></linearGradient></defs><circle cx="24" cy="24" r="9" fill="#FFFFFF"/><g stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"><line x1="24" y1="7" x2="24" y2="11"/><line x1="24" y1="37" x2="24" y2="41"/><line x1="7" y1="24" x2="11" y2="24"/><line x1="37" y1="24" x2="41" y2="24"/><line x1="12" y1="12" x2="15" y2="15"/><line x1="33" y1="33" x2="36" y2="36"/><line x1="36" y1="12" x2="33" y2="15"/><line x1="15" y1="33" x2="12" y2="36"/></g></svg>`;
+      }
+      return `<svg viewBox="0 0 48 48" width="76" height="76"><circle cx="24" cy="24" r="22" fill="url(#ic-hb)"/><defs><linearGradient id="ic-hb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E8F5E9"/><stop offset="100%" stop-color="#66BB6A"/></linearGradient></defs><path d="M14 34 C14 20, 24 13, 35 13 C34 24, 27 33, 14 34 Z" fill="#FFFFFF"/><path d="M14 34 C20 28, 26 22, 33 15" stroke="#2E7D32" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
+    };
+    triBadgesHtml = `
+      <div style="position:absolute; left:24px; right:24px; top:146px; z-index:22; display:flex; justify-content:space-between; gap:14px; pointer-events:none;">
+        ${sc.tri_badges.map((b, bi) => `
+          <div id="${prefix}-tb-${bi}" style="flex:1; display:flex; flex-direction:column; align-items:center; padding:22px 10px 20px; border-radius:28px; background:rgba(255, 255, 255, 0.93); backdrop-filter:blur(10px); border:2.5px solid rgba(218, 174, 72, 0.78); box-shadow:0 16px 36px rgba(40,30,10,0.18); opacity:0;">
+            <div style="margin-bottom:10px;">${iconSvg(b.icon || (bi === 0 ? 'calcium' : (bi === 1 ? 'vd3' : 'herb')))}</div>
+            <div style="font-family:'Noto Sans SC Black','Noto Sans SC',sans-serif; font-size:48px; font-weight:900; color:#1E293B; line-height:1.12; white-space:nowrap;">${esc(b.title || '')}</div>
+            <div style="margin-top:8px; font-family:'Noto Sans SC Black','Noto Sans SC',sans-serif; font-size:38px; font-weight:900; color:#C58308; line-height:1.1; white-space:nowrap;">${esc(b.val || '')}</div>
+            ${b.sub ? `<div style="margin-top:8px; font-family:'Noto Sans SC Black','Noto Sans SC',sans-serif; font-size:30px; font-weight:800; color:#475569; white-space:nowrap;">${esc(b.sub)}</div>` : ''}
+          </div>
+        `).join('')}
+      </div>`;
+  }
+
   return `
     <div style="position:absolute; inset:0; background:#101A2B; overflow:hidden;">
       <img id="${prefix}-img" class="vp-fill" />
       ${buildAnchorFXSvg(prefix, fx)}
       ${loupeHtml}
+      ${chartAxisHtml}
+      ${loupeCuesHtml}
+      ${brollSplitHtml}
+      ${triBadgesHtml}
       ${counterHtml}
     </div>`;
 }
@@ -669,7 +759,7 @@ async function updateSceneLayer(container, prefix, sc, localT) {
   const dur = Math.max(0.3, parseFloat(sc.end || 3) - parseFloat(sc.start || 0));
   const pScene = clamp(localT / dur);
   const fx = sc.anchor_fx || sc.pain_fx;
-  const key = `${sc.id}_${sc.vp_mode || 'clip'}_${!!fx}_${!!sc.pip_loupe}_${!!sc.wipe_compare}_${vpW}x${vpH}`;
+  const key = `${sc.id}_${sc.vp_mode || 'clip'}_${!!fx}_${!!sc.pip_loupe}_${!!sc.wipe_compare}_${!!sc.chart_axis}_${!!sc.loupe_cues}_${!!sc.broll_split}_${!!sc.tri_badges}_${vpW}x${vpH}`;
   if (layerKeys[prefix] !== key) {
     layerKeys[prefix] = key;
     container.innerHTML = buildSceneHTML(sc, prefix);
@@ -724,6 +814,133 @@ async function updateSceneLayer(container, prefix, sc, localT) {
       const dec = Number.isInteger(target) ? 0 : 1;
       cVal.textContent = `${sc.counter_badge.prefix || ''}${cur.toFixed(dec)}${sc.counter_badge.suffix || ''}`;
     }
+  }
+
+  // Update Chart Axis Overlay
+  if (sc.chart_axis) {
+    const caEl = document.getElementById(`${prefix}-chart-axis`);
+    if (caEl) {
+      caEl.style.opacity = easeOutCubic(clamp(localT / 0.35)).toFixed(3);
+    }
+  }
+
+  // Update Timed Circular Optical Loupe Cues (真实局部光学放大镜)
+  if (Array.isArray(sc.loupe_cues) && sc.loupe_cues.length) {
+    const activeCue = sc.loupe_cues.find(c => localT >= parseFloat(c.t0 || 0) && localT < parseFloat(c.t1 || dur));
+    const lWrap = document.getElementById(`${prefix}-lc-wrap`);
+    const lSvg = document.getElementById(`${prefix}-lc-svg`);
+    const lImg = document.getElementById(`${prefix}-lc-img`);
+    const lLine = document.getElementById(`${prefix}-lc-line`);
+    const lDot = document.getElementById(`${prefix}-lc-dot`);
+    const lTxt = document.getElementById(`${prefix}-lc-label-txt`);
+    if (activeCue && lWrap && lImg) {
+      const dt = localT - parseFloat(activeCue.t0 || 0);
+      const rem = parseFloat(activeCue.t1 || dur) - localT;
+      const fadeIn = clamp(dt / 0.22);
+      const fadeOut = clamp(rem / 0.18);
+      const op = Math.min(fadeIn, fadeOut);
+      const pop = easeOutBack(clamp(dt / 0.34));
+
+      const size = parseFloat(activeCue.size || 350);
+      const lx = (parseFloat(activeCue.loupe_x ?? 72) / 100) * vpW;
+      const ly = (parseFloat(activeCue.loupe_y ?? 26) / 100) * vpH;
+      const tx = (parseFloat(activeCue.target_x ?? 52) / 100) * vpW;
+      const ty = (parseFloat(activeCue.target_y ?? 48) / 100) * vpH;
+      const zoom = parseFloat(activeCue.zoom || 2.25);
+
+      lWrap.style.width = `${size}px`;
+      lWrap.style.height = `${size}px`;
+      lWrap.style.left = `${(lx - size / 2).toFixed(1)}px`;
+      lWrap.style.top = `${(ly - size / 2).toFixed(1)}px`;
+      lWrap.style.opacity = op.toFixed(3);
+      lWrap.style.transform = `scale(${lerp(0.55, 1.0, pop).toFixed(3)})`;
+
+      if (activeCue.media) {
+        if (lImg.dataset.cur !== activeCue.media) {
+          lImg.dataset.cur = activeCue.media;
+          lImg.src = activeCue.media;
+        }
+        lImg.style.width = `${size}px`;
+        lImg.style.height = `${size}px`;
+        lImg.style.transform = 'none';
+      } else {
+        const slot = sc.frame_slot || sc.id;
+        await setClipFrame(lImg, slot, frameIdx, sc.media || '', sc.clip_frames);
+        lImg.style.width = `${vpW}px`;
+        lImg.style.height = `${vpH}px`;
+        const ox = size / 2 - tx * zoom;
+        const oy = size / 2 - ty * zoom;
+        lImg.style.transform = `translate(${ox.toFixed(1)}px, ${oy.toFixed(1)}px) scale(${zoom.toFixed(3)})`;
+      }
+
+      const lLabelBox = document.getElementById(`${prefix}-lc-label`);
+      if (lTxt && lLabelBox) {
+        if (activeCue.label) {
+          lTxt.textContent = activeCue.label;
+          lLabelBox.style.display = 'block';
+        } else {
+          lLabelBox.style.display = 'none';
+        }
+      }
+      if (lSvg && lLine && lDot) {
+        lSvg.style.opacity = op.toFixed(3);
+        lLine.setAttribute('x1', tx.toFixed(1));
+        lLine.setAttribute('y1', ty.toFixed(1));
+        lLine.setAttribute('x2', lx.toFixed(1));
+        lLine.setAttribute('y2', ly.toFixed(1));
+        lDot.setAttribute('cx', tx.toFixed(1));
+        lDot.setAttribute('cy', ty.toFixed(1));
+      }
+    } else {
+      if (lWrap) lWrap.style.opacity = '0';
+      if (lSvg) lSvg.style.opacity = '0';
+    }
+  }
+
+  // Update Split-Screen B-Roll Cards (上下分屏双卡左右错位滑入)
+  if (sc.broll_split) {
+    const bs = sc.broll_split;
+    const t0 = parseFloat(bs.t0 ?? 4.0);
+    const t1 = parseFloat(bs.t1 ?? dur);
+    const bd = document.getElementById(`${prefix}-bs-backdrop`);
+    const topC = document.getElementById(`${prefix}-bs-top`);
+    const botC = document.getElementById(`${prefix}-bs-bot`);
+    if (localT >= t0 && localT <= t1) {
+      const dt = localT - t0;
+      const uTop = easeOutCubic(clamp(dt / 0.34));
+      const uBot = easeOutCubic(clamp((dt - 0.12) / 0.34));
+      if (bd) bd.style.opacity = clamp(dt / 0.22).toFixed(3);
+      if (topC) {
+        topC.style.opacity = uTop.toFixed(3);
+        topC.style.transform = `translateX(${lerp(-180, 0, uTop).toFixed(1)}px) scale(${lerp(0.95, 1.0, uTop).toFixed(3)})`;
+      }
+      if (botC) {
+        botC.style.opacity = uBot.toFixed(3);
+        botC.style.transform = `translateX(${lerp(180, 0, uBot).toFixed(1)}px) scale(${lerp(0.95, 1.0, uBot).toFixed(3)})`;
+      }
+    } else {
+      if (bd) bd.style.opacity = '0';
+      if (topC) topC.style.opacity = '0';
+      if (botC) botC.style.opacity = '0';
+    }
+  }
+
+  // Update Tri-Badges Floating Ingredient Cards
+  if (Array.isArray(sc.tri_badges) && sc.tri_badges.length) {
+    sc.tri_badges.forEach((b, bi) => {
+      const el = document.getElementById(`${prefix}-tb-${bi}`);
+      if (!el) return;
+      const t0 = parseFloat(b.t0 ?? 0.2);
+      if (localT >= t0) {
+        const dt = localT - t0;
+        const u = easeOutBack(clamp(dt / 0.36));
+        const op = clamp(dt / 0.20);
+        el.style.opacity = op.toFixed(3);
+        el.style.transform = `translateY(${lerp(-36, 0, u).toFixed(1)}px) scale(${lerp(0.86, 1.0, u).toFixed(3)})`;
+      } else {
+        el.style.opacity = '0';
+      }
+    });
   }
 
   // Update Before/After Laser Wipe if active
@@ -978,15 +1195,22 @@ function renderSubtitles(sc, localT, pScene) {
   }
 
   const segEnter = easeOutBack(clamp(segLocal / 0.24));
-  const richHtml = highlightProText(cueText, sc.sub_keywords || [
-    '白云山关节型远红外治疗贴', '独立铝塑袋', '一撕一贴', '专为关节疼痛不适研发',
-    '远红外层', '点状透气低敏胶底', '温和亲肤不易敏',
-    '中老年关节', '运动关节劳损', '关节劳损', '日常跌打扭伤', '跌打损伤', '都适用',
-    '恒温热敷感', '促进局部血液循环', '消炎消肿和止痛', '轻松自如'
-  ], sc.sub_warn_keywords || []);
+  const effectiveKws = (Array.isArray(sc.sub_keywords) && sc.sub_keywords.length)
+    ? sc.sub_keywords
+    : (sc.highlight ? [sc.highlight] : [
+        '白云山关节型远红外治疗贴', '独立铝塑袋', '一撕一贴', '专为关节疼痛不适研发',
+        '远红外层', '点状透气低敏胶底', '温和亲肤不易敏',
+        '中老年关节', '运动关节劳损', '关节劳损', '日常跌打扭伤', '跌打损伤', '都适用',
+        '恒温热敷感', '促进局部血液循环', '消炎消肿和止痛', '轻松自如'
+      ]);
+  const richHtml = highlightProText(cueText, effectiveKws, sc.sub_warn_keywords || []);
   const subCls = style === 'clean_bold' ? 'sub-clean-bold' : 'sub-pro-glass';
-  const dynFs = (style === 'clean_bold' && cueText.length > 12)
-    ? `font-size:${Math.max(48, Math.round(68 * 12 / cueText.length))}px;`
+  const defaultFs = (window.__STUDIO_CFG && window.__STUDIO_CFG.layout_mode === 'fullscreen') ? 56 : 68;
+  const baseFs = parseInt((window.__STUDIO_CFG && window.__STUDIO_CFG.sub_font_size) || defaultFs, 10);
+  const dynFs = style === 'clean_bold'
+    ? (cueText.length > 12
+        ? `font-size:${Math.max(40, Math.round(baseFs * 12 / cueText.length))}px;`
+        : (baseFs !== 68 ? `font-size:${baseFs}px; -webkit-text-stroke:${Math.max(5, Math.round(baseFs * 0.13))}px rgba(10, 12, 16, 0.94);` : ''))
     : '';
   stage.innerHTML = `
     <div class="${subCls}" style="${dynFs} opacity:${clamp(segLocal / 0.14).toFixed(3)}; transform:translateY(${lerp(14, 0, clamp(segEnter, 0, 1.1)).toFixed(1)}px) scale(${lerp(0.92, 1.0, segEnter).toFixed(3)});">
@@ -1089,7 +1313,7 @@ window.applyConfig = function(cfg) {
     fqText.style.fontSize = nLines >= 6 ? '19.5px' : (nLines === 5 ? '21px' : '23px');
     fqText.style.lineHeight = nLines >= 6 ? '1.24' : '1.28';
     fqText.innerHTML = brand.footer_card.lines.map((ln, idx) =>
-      `<div class="${idx === 0 ? 'fq-head' : 'fq-line'}">${esc(ln)}</div>`
+      `<div class="${idx === 0 ? 'fq-head' : (idx === 1 ? 'fq-title' : 'fq-line')}">${esc(ln)}</div>`
     ).join('');
     if (lmode === 'fullscreen' && ratio !== '16x9') {
       subStage.style.bottom = `${parseInt(cfg.sub_bottom || 525, 10)}px`;

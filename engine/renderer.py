@@ -457,6 +457,7 @@ def _scene_cache_sig(project_dir: str, tpl_file: str, cfg: dict, idx: int, ratio
         "frame_copy": cfg.get("frame_copy"),
         "brand": cfg.get("brand"),
         "sub_bottom": cfg.get("sub_bottom"),
+        "sub_font_size": cfg.get("sub_font_size"),
         "cta_arrow": cfg.get("cta_arrow"),
         "cta_arrow_start": cfg.get("cta_arrow_start"),
         "sc": sc,
@@ -588,3 +589,38 @@ def render_video(scene_url: str, out_mp4: str, ratio: str = "9x16", duration: fl
         ff.stdin.close()
         ff.wait()
     return out_mp4
+
+
+def inspect_clip_strip(
+    mp4_path: str,
+    out_jpg: str,
+    *,
+    cols: int = 6,
+    rows: int = 2,
+) -> dict:
+    """Extract a dense timestamped contact strip (default 12 frames) to pick optimal --trim-start highlights."""
+    info = probe_clip_info(mp4_path)
+    dur = max(0.5, float(info.get("duration") or 4.0))
+    total = max(2, int(cols) * int(rows))
+    fps_val = max(0.2, total / dur)
+    is_portrait = int(info.get("height") or 0) > int(info.get("width") or 0)
+    tw, th = (270, 480) if is_portrait else (480, 270)
+    os.makedirs(os.path.dirname(os.path.abspath(out_jpg)), exist_ok=True)
+    vf = (
+        f"fps={fps_val:.4f},scale={tw}:{th}:force_original_aspect_ratio=decrease,"
+        f"pad={tw}:{th}:(ow-iw)/2:(oh-ih)/2:color=black,"
+        f"drawtext=text='%{{pts\\:hms}}':x=10:y=10:fontsize=22:fontcolor=yellow:box=1:boxcolor=black@0.65,"
+        f"tile={cols}x{rows}"
+    )
+    subprocess.check_call([
+        "ffmpeg", "-y", "-v", "error", "-i", mp4_path,
+        "-vf", vf, "-frames:v", "1", "-q:v", "3", out_jpg,
+    ])
+    return {
+        "file": os.path.basename(mp4_path),
+        "duration": round(dur, 2),
+        "width": info.get("width"),
+        "height": info.get("height"),
+        "frames_sampled": total,
+        "strip_jpg": os.path.abspath(out_jpg),
+    }

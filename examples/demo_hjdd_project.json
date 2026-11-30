@@ -1,0 +1,479 @@
+{
+  "project_id": "hjdd_ca_fe_zn_1130",
+  "project_name": "黄金搭档钙铁锌咀嚼片",
+  "template_mode": "ref_frame",
+  "layout_mode": "fullscreen",
+  "viewport_ratio": "9:16",
+  "category": "blue_hat",
+  "duration": 37.4,
+  "fps": 24,
+  "sub_bottom": 220,
+  "cta_arrow": false,
+  "frame_copy": {
+    "top_left": "",
+    "top_right": "",
+    "top_sub": "",
+    "bot_red": "",
+    "bot_blue": "",
+    "bot_line2": "",
+    "device_tag": ""
+  },
+  "brand": {
+    "brand_name": "黄金搭档",
+    "product_name": "黄金搭档钙铁锌咀嚼片",
+    "category_tag": "蓝帽保健食品",
+    "approval_no": "食健备G202037000504",
+    "function_1": "每片含钙320mg 铁6.3mg 锌4.5mg",
+    "function_2": "4-17岁补充钙、铁、锌",
+    "compliance_footer": ""
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "frame_slot": "s01",
+      "vp_mode": "clip",
+      "type": "hero_hook",
+      "trans_in": "none",
+      "sub_style": "clean_bold",
+      "start": 0.0,
+      "end": 2.07,
+      "badge": "",
+      "title": "开场痛点 · 收纳篮拿起产品盒",
+      "subtitle": "孩子四到十七岁",
+      "highlight": "四到十七岁",
+      "vo_text": "孩子四到十七岁，",
+      "media": "",
+      "items": [],
+      "sub_cues": [
+        {
+          "t": 0.16,
+          "text": "孩子四到十七岁"
+        }
+      ],
+      "rec_gen_sec": 5,
+      "clip_frames": 94,
+      "sub_keywords": [
+        "四到十七岁"
+      ],
+      "sub_warn_keywords": []
+    },
+    {
+      "id": "s02",
+      "frame_slot": "s02",
+      "vp_mode": "clip",
+      "type": "hero_hook",
+      "trans_in": "dissolve",
+      "sub_style": "clean_bold",
+      "start": 2.07,
+      "end": 4.57,
+      "badge": "",
+      "title": "痛点承接 · 原木桌盒瓶并排摆放",
+      "subtitle": "钙铁锌营养可别忽视",
+      "highlight": "钙铁锌",
+      "vo_text": "钙铁锌营养可别忽视。",
+      "media": "",
+      "items": [],
+      "sub_cues": [
+        {
+          "t": 0.16,
+          "text": "钙铁锌营养可别忽视"
+        }
+      ],
+      "rec_gen_sec": 5,
+      "clip_frames": 94,
+      "sub_keywords": [
+        "钙铁锌"
+      ],
+      "sub_warn_keywords": [
+        "别忽视"
+      ]
+    },
+    {
+      "id": "s03",
+      "frame_slot": "s03",
+      "vp_mode": "clip",
+      "type": "proof_spec",
+      "trans_in": "dissolve",
+      "sub_style": "clean_bold",
+      "start": 4.57,
+      "end": 7.29,
+      "badge": "",
+      "title": "产品高光亮相 · 客厅茶几正面定格",
+      "subtitle": "黄金搭档钙铁锌咀嚼片",
+      "highlight": "黄金搭档",
+      "vo_text": "黄金搭档钙铁锌咀嚼片，",
+      "media": "",
+      "items": [],
+      "sub_cues": [
+        {
+          "t": 0.16,
+          "text": "黄金搭档钙铁锌咀嚼片"
+        }
+      ],
+      "rec_gen_sec": 5,
+      "clip_frames": 94,
+      "sub_keywords": [
+        "黄金搭档"
+      ],
+      "sub_warn_keywords": []
+    },
+    {
+      "id": "s04",
+      "frame_slot": "s04",
+      "vp_mode": "clip",
+      "type": "custom_card",
+      "trans_in": "dissolve",
+      "sub_style": "clean_bold",
+      "start": 7.29,
+      "end": 10.39,
+      "badge": "",
+      "title": "食用方式特写 · 倒出咀嚼片",
+      "subtitle": "直接咀嚼，每天一次更方便",
+      "highlight": "直接咀嚼",
+      "vo_text": "直接咀嚼，每天一次更方便。",
+      "media": "",
+      "items": [],
+      "sub_cues": [
+        {
+          "t": 0.16,
+          "text": "直接咀嚼"
+        },
+        {
+          "t": 1.27,
+          "text": "每天一次更方便"
+        }
+      ],
+      "rec_gen_sec": 5,
+      "clip_frames": 108,
+      "sub_keywords": [
+        "直接咀嚼",
+        "每天一次"
+      ],
+      "sub_warn_keywords": []
+    },
+    {
+      "id": "s05",
+      "frame_slot": "s05",
+      "vp_mode": "clip",
+      "type": "custom_card",
+      "trans_in": "dissolve",
+      "sub_style": "clean_bold",
+      "start": 10.39,
+      "end": 13.41,
+      "badge": "",
+      "title": "居家食用场景 · 孩子开心咀嚼",
+      "subtitle": "不用吞咽，孩子自己就爱嚼",
+      "highlight": "不用吞咽",
+      "vo_text": "不用吞咽，孩子自己就爱嚼。",
+      "media": "",
+      "items": [],
+      "sub_cues": [
+        {
+          "t": 0.16,
+          "text": "不用吞咽"
+        },
+        {
+          "t": 1.23,
+          "text": "孩子自己就爱嚼"
+        }
+      ],
+      "rec_gen_sec": 5,
+      "clip_frames": 120,
+      "sub_keywords": [
+        "不用吞咽",
+        "自己就爱嚼"
+      ],
+      "sub_warn_keywords": []
+    },
+    {
+      "id": "s06",
+      "frame_slot": "s06",
+      "vp_mode": "clip",
+      "type": "data_hud",
+      "trans_in": "dissolve",
+      "sub_style": "clean_bold",
+      "start": 13.41,
+      "end": 19.24,
+      "badge": "",
+      "title": "3D微距营养机理 · 钙铁锌协同补给",
+      "subtitle": "钙铁锌同补，每片含钙320mg",
+      "highlight": "钙铁锌",
+      "vo_text": "钙铁锌同补，每片含钙三百二十毫克，日常营养一步到位。",
+      "media": "",
+      "items": [],
+      "sub_cues": [
+        {
+          "t": 0.16,
+          "text": "钙铁锌同补"
+        },
+        {
+          "t": 1.48,
+          "text": "每片含钙三百二十毫克"
+        },
+        {
+          "t": 3.8,
+          "text": "日常营养一步到位"
+        }
+      ],
+      "rec_gen_sec": 10,
+      "clip_frames": 190,
+      "sub_keywords": [
+        "钙铁锌同补",
+        "三百二十毫克",
+        "一步到位"
+      ],
+      "sub_warn_keywords": []
+    },
+    {
+      "id": "s07",
+      "frame_slot": "s07",
+      "vp_mode": "clip",
+      "type": "custom_card",
+      "trans_in": "dissolve",
+      "sub_style": "clean_bold",
+      "start": 19.24,
+      "end": 22.96,
+      "badge": "",
+      "title": "实景光效守护 · 活力光环",
+      "subtitle": "给活泼好动的孩子，多一层日常守护",
+      "highlight": "日常守护",
+      "vo_text": "给活泼好动的孩子，多一层日常守护。",
+      "media": "",
+      "items": [],
+      "sub_cues": [
+        {
+          "t": 0.16,
+          "text": "给活泼好动的孩子"
+        },
+        {
+          "t": 1.89,
+          "text": "多一层日常守护"
+        }
+      ],
+      "rec_gen_sec": 5,
+      "clip_frames": 138,
+      "sub_keywords": [
+        "日常守护"
+      ],
+      "sub_warn_keywords": []
+    },
+    {
+      "id": "s08",
+      "frame_slot": "s08",
+      "vp_mode": "clip",
+      "type": "orbit_cards",
+      "trans_in": "dissolve",
+      "sub_style": "clean_bold",
+      "start": 22.96,
+      "end": 28.41,
+      "badge": "",
+      "title": "2x2四宫格 · 四大日常适用场景",
+      "subtitle": "挑食偏食、学习耗神、运动消耗，日常轻松补",
+      "highlight": "轻松补",
+      "vo_text": "挑食偏食、学习耗神、运动消耗，日常都能轻松补。",
+      "media": "",
+      "items": [],
+      "sub_cues": [
+        {
+          "t": 0.16,
+          "text": "挑食偏食"
+        },
+        {
+          "t": 1.25,
+          "text": "学习耗神"
+        },
+        {
+          "t": 2.38,
+          "text": "运动消耗"
+        },
+        {
+          "t": 3.52,
+          "text": "日常都能轻松补"
+        }
+      ],
+      "rec_gen_sec": 10,
+      "clip_frames": 240,
+      "sub_keywords": [
+        "轻松补"
+      ],
+      "sub_warn_keywords": [
+        "挑食偏食",
+        "学习耗神",
+        "运动消耗"
+      ]
+    },
+    {
+      "id": "s09",
+      "frame_slot": "s09",
+      "vp_mode": "clip",
+      "type": "proof_spec",
+      "trans_in": "dissolve",
+      "sub_style": "clean_bold",
+      "start": 28.41,
+      "end": 32.17,
+      "badge": "",
+      "title": "品牌资质背书 · 放大镜扫过蓝帽备案",
+      "subtitle": "黄金搭档大品牌，国家蓝帽更安心",
+      "highlight": "国家蓝帽",
+      "vo_text": "黄金搭档大品牌，国家蓝帽更安心。",
+      "media": "",
+      "items": [],
+      "sub_cues": [
+        {
+          "t": 0.16,
+          "text": "黄金搭档大品牌"
+        },
+        {
+          "t": 1.82,
+          "text": "国家蓝帽更安心"
+        }
+      ],
+      "rec_gen_sec": 5,
+      "clip_frames": 138,
+      "sub_keywords": [
+        "黄金搭档",
+        "国家蓝帽",
+        "更安心"
+      ],
+      "sub_warn_keywords": []
+    },
+    {
+      "id": "s10",
+      "frame_slot": "s10",
+      "vp_mode": "clip",
+      "type": "brand_finale",
+      "trans_in": "dissolve",
+      "sub_style": "clean_bold",
+      "start": 32.17,
+      "end": 37.4,
+      "badge": "",
+      "title": "温馨家庭落版 · 前景产品后景亲子",
+      "subtitle": "黄金搭档钙铁锌咀嚼片，营养守护从日常做起",
+      "highlight": "营养守护",
+      "vo_text": "黄金搭档钙铁锌咀嚼片，营养守护，从日常做起。",
+      "media": "",
+      "items": [],
+      "sub_cues": [
+        {
+          "t": 0.16,
+          "text": "黄金搭档钙铁锌咀嚼片"
+        },
+        {
+          "t": 2.41,
+          "text": "营养守护"
+        },
+        {
+          "t": 3.52,
+          "text": "从日常做起"
+        }
+      ],
+      "rec_gen_sec": 10,
+      "clip_frames": 138,
+      "sub_keywords": [
+        "黄金搭档",
+        "营养守护",
+        "从日常做起"
+      ],
+      "sub_warn_keywords": []
+    }
+  ],
+  "audio": {
+    "enable_bgm": false,
+    "enable_sfx": false,
+    "enable_vo": true,
+    "voice": "zh-CN-XiaoxiaoNeural",
+    "voice_rate": "+0%",
+    "use_cached_vo": true,
+    "no_atempo": true,
+    "bgm_gain": 0.43,
+    "sfx_scale": 0.45,
+    "vo_lines": [
+      {
+        "id": "s01",
+        "start": 0.16,
+        "max_dur": 1.84,
+        "text": "孩子四到十七岁，"
+      },
+      {
+        "id": "s02",
+        "start": 2.23,
+        "max_dur": 2.27,
+        "text": "钙铁锌营养可别忽视。"
+      },
+      {
+        "id": "s03",
+        "start": 4.73,
+        "max_dur": 2.49,
+        "text": "黄金搭档钙铁锌咀嚼片，"
+      },
+      {
+        "id": "s04",
+        "start": 7.45,
+        "max_dur": 2.87,
+        "text": "直接咀嚼，每天一次更方便。"
+      },
+      {
+        "id": "s05",
+        "start": 10.55,
+        "max_dur": 2.79,
+        "text": "不用吞咽，孩子自己就爱嚼。"
+      },
+      {
+        "id": "s06",
+        "start": 13.57,
+        "max_dur": 5.6,
+        "text": "钙铁锌同补，每片含钙三百二十毫克，日常营养一步到位。"
+      },
+      {
+        "id": "s07",
+        "start": 19.4,
+        "max_dur": 3.49,
+        "text": "给活泼好动的孩子，多一层日常守护。"
+      },
+      {
+        "id": "s08",
+        "start": 23.12,
+        "max_dur": 5.22,
+        "text": "挑食偏食、学习耗神、运动消耗，日常都能轻松补。"
+      },
+      {
+        "id": "s09",
+        "start": 28.57,
+        "max_dur": 3.53,
+        "text": "黄金搭档大品牌，国家蓝帽更安心。"
+      },
+      {
+        "id": "s10",
+        "start": 32.33,
+        "max_dur": 4.88,
+        "text": "黄金搭档钙铁锌咀嚼片，营养守护，从日常做起。"
+      }
+    ],
+    "sfx_prefs": {
+      "style_prefer": [
+        "organic",
+        "soft",
+        "warm"
+      ],
+      "style_avoid": [
+        "game",
+        "electronic",
+        "bright"
+      ],
+      "scene_overrides": {},
+      "locked_selections": {},
+      "feedback_history": [
+        {
+          "text": "太像游戏了，转场太密，换柔一点的，音量轻一点",
+          "actions": [
+            "降低电子/游戏音色优先级，优先选择自然材质与柔和低存在感音色",
+            "将转场音密度降为 major_only（仅保留重大章节/闪白与快推转场）"
+          ]
+        }
+      ],
+      "transition_density": "major_only",
+      "transition_gain_scale": 0.85
+    }
+  },
+  "sub_font_size": 56
+}

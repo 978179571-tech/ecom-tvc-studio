@@ -8,5 +8,7 @@ projects/*
 projects/*/out/
 projects/*/assets/v5/frames_*/
 projects/*/assets/clips/
+sfx_library/raw/
+sfx_library/processed/
 .DS_Store
 Thumbs.db

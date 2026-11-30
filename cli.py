@@ -18,10 +18,13 @@ from app import (
 from engine.audio_mixer import build_and_mux_audio, build_preview_audio_wav, build_vo_timeline
 from engine.compliance import check_compliance
 from engine.prompt_builder import build_prompt_pack
+from engine.prompt_studio import build_project_prompt_studio, build_two_stage_shot_prompt, lint_prompt
 from engine.ref_analyzer import analyze_reference_video
 from engine.renderer import (
     audit_ai_library,
     extract_video_frames,
+    inspect_clip_strip,
+    probe_clip_info,
     render_preview_grid,
     render_video_segmented,
 )
@@ -79,6 +82,26 @@ def main():
     p_pr = sub.add_parser("prompts", help="Generate segmented director-grade Chinese image & video prompts")
     p_pr.add_argument("--project", required=True)
 
+    p_ps = sub.add_parser("prompt-studio", help="Standalone two-stage anti-distortion prompt studio (Keyframe -> I2V + scale/minor lint)")
+    p_ps.add_argument("--project", default="", help="Optional project ID to generate two-stage prompts for all scenes")
+    p_ps.add_argument("--product", default="", help="Standalone mode: product name")
+    p_ps.add_argument("--scene", default="", help="Standalone mode: visual scene description")
+    p_ps.add_argument("--size", default="", help="Physical scale anchor (e.g. '高约10厘米掌心小盒，单手可握')")
+    p_ps.add_argument("--motion", default="", help="Optional I2V motion & camera description")
+    p_ps.add_argument("--ratio", default="9:16")
+    p_ps.add_argument("--duration", type=int, default=5, choices=[5, 10])
+    p_ps.add_argument("--packshot-ref", default="官方清晰包装图")
+    p_ps.add_argument("--scale-ref", default="手持/桌面实拍比例图")
+    p_ps.add_argument("--no-product", action="store_true", help="Mark as non-product lifestyle/3D shot")
+    p_ps.add_argument("--lint-text", default="", help="Optional raw prompt text to lint only")
+
+    p_ic = sub.add_parser("inspect-clip", help="Extract a 12-frame dense timestamp strip from an MP4 to pick optimal --trim-start")
+    p_ic.add_argument("--file", required=True, help="Source MP4 path")
+    p_ic.add_argument("--out", default="", help="Output JPG path (optional)")
+    p_ic.add_argument("--project", default="", help="Optional project ID to save under out/_inspect/")
+    p_ic.add_argument("--cols", type=int, default=6)
+    p_ic.add_argument("--rows", type=int, default=2)
+
     p_aud = sub.add_parser("audit-lib", help="Audit all generated videos in AI素材库 and build visual QA sheet")
     p_aud.add_argument("--dir", required=True, help="Path to AI素材库 directory")
     p_aud.add_argument("--project", default="", help="Optional project ID to save audit_sheet.jpg under out/")
@@ -87,8 +110,8 @@ def main():
     p_iv.add_argument("--project", required=True)
     p_iv.add_argument("--slot", required=True, help="Clip slot id like s1_1, s2_1, s3, s4_1")
     p_iv.add_argument("--file", required=True)
-    p_iv.add_argument("--width", type=int, default=1280)
-    p_iv.add_argument("--height", type=int, default=720)
+    p_iv.add_argument("--width", type=int, default=0, help="0 = auto (1080x1920 for fullscreen 9:16 / portrait clips, else 1280x720)")
+    p_iv.add_argument("--height", type=int, default=0, help="0 = auto")
     p_iv.add_argument("--trim-start", type=float, default=0.0)
     p_iv.add_argument("--trim-dur", type=float, default=0.0)
     p_iv.add_argument("--loop-tail", default="auto", help="auto | none | start_sec:end_sec (e.g. 3.4:5.9)")
@@ -113,6 +136,16 @@ def main():
 
     p_st = sub.add_parser("studio", help="Launch Visual Web Studio 2.0 (with live audio sync & coord picker)")
     p_st.add_argument("--port", type=int, default=PORT)
+
+    p_ss = sub.add_parser("sfx-sync", help="Download/rebuild verified free local SFX library from manifest")
+    p_ss.add_argument("--force", action="store_true", help="Re-download and re-transcode all library assets")
+
+    p_sp = sub.add_parser("sfx-plan", help="Plan deterministic SFX events for a project and refresh preview audio")
+    p_sp.add_argument("--project", required=True)
+
+    p_sf = sub.add_parser("sfx-feedback", help="Apply one-sentence natural-language SFX feedback and refresh preview audio")
+    p_sf.add_argument("--project", required=True)
+    p_sf.add_argument("--text", required=True, help="Natural-language feedback, e.g. '转场太密' or '第三幕换个柔一点的'")
 
     args = parser.parse_args()
 
@@ -242,6 +275,50 @@ def main():
         print(json.dumps({"prompts": build_prompt_pack(cfg)}, ensure_ascii=False, indent=2))
         return
 
+    if args.cmd == "prompt-studio":
+        if args.lint_text:
+            res = lint_prompt(args.lint_text, is_product_shot=(not args.no_product))
+            print(json.dumps({"ok": True, "mode": "lint", **res}, ensure_ascii=False, indent=2))
+            return
+        if args.project:
+            pid = safe_id(args.project)
+            cfg = load_project_config(pid)
+            res = build_project_prompt_studio(
+                cfg,
+                scale_anchor=args.size,
+                clean_packshot_ref=args.packshot_ref,
+                scale_photo_ref=args.scale_ref,
+            )
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return
+        if not args.scene:
+            raise SystemExit("prompt-studio requires --project <id>, --lint-text <text>, or --product + --scene")
+        res = build_two_stage_shot_prompt(
+            product_name=(args.product or "产品"),
+            scene_desc=args.scene,
+            scale_anchor=args.size,
+            ratio=args.ratio,
+            duration_sec=args.duration,
+            clean_packshot_ref=args.packshot_ref,
+            scale_photo_ref=args.scale_ref,
+            has_product=(not args.no_product),
+            motion_desc=args.motion,
+        )
+        print(json.dumps({"ok": True, "mode": "standalone_shot", **res}, ensure_ascii=False, indent=2))
+        return
+
+    if args.cmd == "inspect-clip":
+        out_jpg = args.out
+        if not out_jpg:
+            base = os.path.splitext(os.path.basename(args.file))[0]
+            if args.project:
+                out_jpg = os.path.join(project_path(safe_id(args.project)), "out", "_inspect", f"{base}_strip.jpg")
+            else:
+                out_jpg = os.path.join(os.path.dirname(os.path.abspath(args.file)), f"_{base}_strip.jpg")
+        res = inspect_clip_strip(args.file, out_jpg, cols=args.cols, rows=args.rows)
+        print(json.dumps({"ok": True, **res}, ensure_ascii=False, indent=2))
+        return
+
     if args.cmd == "audit-lib":
         sheet_out = None
         if args.project:
@@ -262,14 +339,27 @@ def main():
         if tdur <= 0 and sc_match:
             tdur = float(sc_match.get("end", 4.0)) - float(sc_match.get("start", 0.0)) + 0.35
 
+        w, h = int(args.width), int(args.height)
+        if w <= 0 or h <= 0:
+            src_info = probe_clip_info(args.file)
+            is_src_portrait = int(src_info.get("height") or 0) > int(src_info.get("width") or 0)
+            is_cfg_portrait = (
+                cfg.get("layout_mode") == "fullscreen"
+                and str(cfg.get("viewport_ratio") or "9:16").replace("x", ":") == "9:16"
+            )
+            if is_cfg_portrait or is_src_portrait:
+                w, h = 1080, 1920
+            else:
+                w, h = 1280, 720
+
         if args.slot in ("frames_01", "frames_02", "frames_03") and cfg.get("template_mode") != "ref_frame":
             cnt = extract_video_frames(args.file, os.path.join(pdir, "assets", "v5", args.slot), width=1920, height=1080)
         else:
             cnt = extract_video_frames(
                 args.file,
                 os.path.join(pdir, "assets", "clips", args.slot),
-                width=args.width,
-                height=args.height,
+                width=w,
+                height=h,
                 trim_start=args.trim_start,
                 trim_dur=(args.trim_dur if args.trim_dur > 0 else None),
                 loop_tail=lt,
@@ -278,7 +368,7 @@ def main():
             if sc_match is not None:
                 sc_match["clip_frames"] = cnt
                 save_project_config(pid, cfg)
-        print(json.dumps({"ok": True, "slot": args.slot, "frames": cnt}, ensure_ascii=False))
+        print(json.dumps({"ok": True, "slot": args.slot, "frames": cnt, "width": w, "height": h}, ensure_ascii=False))
         return
 
     if args.cmd == "sync-srt":
@@ -350,6 +440,41 @@ def main():
         server = ThreadingHTTPServer((HOST, args.port), StudioHandler)
         print(f"ecom-tvc-studio 2.0 running at http://{HOST}:{args.port}")
         server.serve_forever()
+
+    if args.cmd == "sfx-sync":
+        from engine.sfx_library import sync_sfx_library
+        repo_root = os.path.dirname(os.path.abspath(__file__))
+        res = sync_sfx_library(repo_root, force=args.force)
+        print(json.dumps({
+            "ok": res["asset_count"] > 0,
+            "asset_count": res["asset_count"],
+            "failed_count": res["failed_count"],
+            "failures": res["failures"],
+        }, ensure_ascii=False, indent=2))
+        return
+
+    if args.cmd == "sfx-plan":
+        from engine.sfx_engine import plan_sfx_events
+        pid = safe_id(args.project)
+        pdir = project_path(pid)
+        cfg = load_project_config(pid)
+        repo_root = os.path.dirname(os.path.abspath(__file__))
+        plan = plan_sfx_events(pdir, cfg, repo_root, save_plan=True)
+        wav_path = build_preview_audio_wav(pdir, cfg)
+        print(json.dumps({"ok": True, "project_id": pid, "preview_wav": wav_path, **plan}, ensure_ascii=False, indent=2))
+        return
+
+    if args.cmd == "sfx-feedback":
+        from engine.sfx_engine import apply_sfx_feedback
+        pid = safe_id(args.project)
+        pdir = project_path(pid)
+        cfg = load_project_config(pid)
+        repo_root = os.path.dirname(os.path.abspath(__file__))
+        res = apply_sfx_feedback(pdir, cfg, args.text, repo_root)
+        save_project_config(pid, cfg)
+        wav_path = build_preview_audio_wav(pdir, cfg)
+        print(json.dumps({"ok": True, "project_id": pid, "preview_wav": wav_path, **res}, ensure_ascii=False, indent=2))
+        return
 
 
 if __name__ == "__main__":

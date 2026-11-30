@@ -34,6 +34,16 @@ DEVICE_BANNED_CURE_WORDS = [
 REQUIRED_BLUE_HAT_DISCLAIMER = "保健食品不是药物，不能代替药物治疗疾病"
 REQUIRED_DEVICE_ADVISORY = "请仔细阅读产品说明书或者在医务人员的指导下购买和使用"
 
+POLYPHONE_RISK_WORDS = [
+    ("成长期", "「长」在 Edge-TTS 中易误读为 cháng（应读 zhǎng），建议换词或试听确认"),
+    ("长身体", "「长」易误读为 cháng，建议试听确认"),
+    ("长高", "「长」易误读为 cháng（且蓝帽需注意功效合规），建议试听确认"),
+    ("调理", "「调」易误读，建议试听确认"),
+    ("重要", "「重」易误读，建议试听确认"),
+    ("重复", "「重」易误读，建议试听确认"),
+    ("音乐", "「乐」易误读，建议试听确认"),
+]
+
 CATEGORY_LABELS = {
     "medical_device": "二类/外用医疗器械",
     "blue_hat": "蓝帽保健食品",
@@ -68,11 +78,17 @@ def check_compliance(cfg: dict) -> dict:
     approval_no = str(brand.get("approval_no", "")).strip()
 
     if category == "blue_hat":
-        if REQUIRED_BLUE_HAT_DISCLAIMER not in footer:
+        if footer and REQUIRED_BLUE_HAT_DISCLAIMER not in footer:
             issues.append({
                 "field": "brand.compliance_footer",
                 "level": "error",
-                "message": f"蓝帽保健食品缺少法规必填声明：「{REQUIRED_BLUE_HAT_DISCLAIMER}」",
+                "message": f"已开启底部声明但内容不完整，蓝帽保健食品需包含：「{REQUIRED_BLUE_HAT_DISCLAIMER}」",
+            })
+        elif not footer:
+            warnings.append({
+                "field": "brand.compliance_footer",
+                "level": "warning",
+                "message": f"底部蓝帽声明当前已关闭（默认）；若投放平台强制要求，请开启并填入「{REQUIRED_BLUE_HAT_DISCLAIMER}」。",
             })
         if not approval_no:
             warnings.append({
@@ -82,18 +98,24 @@ def check_compliance(cfg: dict) -> dict:
             })
 
     elif category == "medical_device":
-        if REQUIRED_DEVICE_ADVISORY not in footer:
+        if footer and REQUIRED_DEVICE_ADVISORY not in footer:
             issues.append({
                 "field": "brand.compliance_footer",
                 "level": "error",
-                "message": f"医疗器械缺少法定忠告语：「{REQUIRED_DEVICE_ADVISORY}」",
+                "message": f"已开启底部忠告语但内容不完整，医疗器械需包含：「{REQUIRED_DEVICE_ADVISORY}」",
+            })
+        elif not footer:
+            warnings.append({
+                "field": "brand.compliance_footer",
+                "level": "warning",
+                "message": f"底部医疗器械忠告语当前已关闭（默认）；若平台投放需要，请开启并填入「{REQUIRED_DEVICE_ADVISORY}」。",
             })
         combined_reg = f"{approval_no} {footer}"
         if not re.search(r"(械注准|械备)\d{6,}", combined_reg):
-            issues.append({
+            warnings.append({
                 "field": "brand.approval_no",
-                "level": "error",
-                "message": "医疗器械未标注注册证编号或备案号（如 X械注准XXXXXXXXXXX）。",
+                "level": "warning",
+                "message": "医疗器械建议标注注册证编号或备案号（如 X械注准XXXXXXXXXXX）。",
             })
 
     banned = list(ABSOLUTE_BANNED_WORDS) + list(COMPARATIVE_BANNED_WORDS)
@@ -132,6 +154,16 @@ def check_compliance(cfg: dict) -> dict:
                 })
 
     scan_obj(cfg)
+
+    for idx, sc in enumerate(cfg.get("scenes") or []):
+        vo = str(sc.get("vo_text") or "")
+        for pword, tip in POLYPHONE_RISK_WORDS:
+            if pword in vo:
+                warnings.append({
+                    "field": f"scenes[{idx}].vo_text",
+                    "level": "warning",
+                    "message": f"多音字预警「{pword}」：{tip}（原句：{vo}）",
+                })
 
     return {
         "category": category,
