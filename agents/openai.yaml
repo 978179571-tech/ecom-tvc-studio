@@ -1,4 +1,4 @@
 interface:
-  display_name: "电商主图视频工作台 (ecom-tvc-studio)"
-  short_description: "搭配 AI Agent 与浏览器预览台，快速制作 16:9 / 9:16 保健品与电商商拍视频"
-  default_prompt: "使用 $ecom-tvc-studio 根据这份产品资料和官方实拍图，制作一条 9:16 竖屏和 16:9 横屏主图视频。"
+  display_name: "电商短视频创意与剪映交付工作台 (ecom-tvc-studio v3)"
+  short_description: "搭配 AI Agent、ShotCraft/Remotion 渲染器与 Web 审片台，完成三方向比稿、配音声音设计、9:16 成片与剪映可编辑草稿交付"
+  default_prompt: "使用 $ecom-tvc-studio 读取指定产品资料目录，整理已确认事实与待确认项，生成同一脚本的三套视觉方向关键帧与三音色试听，制作 9:16 成片并导出剪映专业版可编辑工程。"

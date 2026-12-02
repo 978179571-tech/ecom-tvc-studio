@@ -1,0 +1,119 @@
+{
+  "COPY": {
+    "brandEyebrow": "黄金搭档® · 二类医疗器械 · 外用",
+    "productTitleA": "医用",
+    "productTitleB": "远红外贴",
+    "subtitle": "I型远红外温敷 · 经期与日常暖护",
+    "pills": [
+      {
+        "code": "01",
+        "main": "促进局部的血液循环",
+        "tag": "I型适用范围"
+      },
+      {
+        "code": "02",
+        "main": "暖宫 · 产后子宫恢复",
+        "tag": "温和外用贴敷"
+      },
+      {
+        "code": "03",
+        "main": "缓解体质虚寒与受寒痛经",
+        "tag": "2贴/袋×2袋/盒"
+      }
+    ],
+    "regFooter": "外用 · 医疗器械注册证编号：吉械注准20252090078",
+    "s2SceneCaptionA": "小腹受寒隐痛",
+    "s2SceneCaptionB": " · 经期暖护别忽视",
+    "s2SpecLine": "2贴/袋 × 2袋/盒 · I型促进局部血液循环"
+  },
+  "S1_VARIANTS": {
+    "v1": {
+      "id": "s1_v1",
+      "eyebrowSize": 26,
+      "eyebrowAlpha": 0.88,
+      "h1Size": 78,
+      "h1Weight": 700,
+      "h2Size": 36,
+      "h2Alpha": 0.85,
+      "boxHeight": 530,
+      "pouchHeight": 356,
+      "stageTop": 438,
+      "stageHeight": 680,
+      "heroEnterStart": 0.33,
+      "heroEnterDur": 0.62,
+      "heroStartScale": 0.92,
+      "heroRisePx": 38,
+      "heroEase": "back.out(1.28)",
+      "pillEase": "back.out(1.22)",
+      "pillsTop": 1172,
+      "pillStarts": [
+        2.42,
+        2.83,
+        3.17
+      ],
+      "pillTagAlpha": 0.88,
+      "pillBorderAlpha": 0.16,
+      "footerAlpha": 0.82
+    },
+    "v2": {
+      "id": "s1_v2",
+      "eyebrowSize": 23,
+      "eyebrowAlpha": 0.56,
+      "h1Size": 88,
+      "h1Weight": 800,
+      "h2Size": 31,
+      "h2Alpha": 0.58,
+      "boxHeight": 610,
+      "pouchHeight": 410,
+      "stageTop": 406,
+      "stageHeight": 756,
+      "heroEnterStart": 0.25,
+      "heroEnterDur": 1.08,
+      "heroStartScale": 0.955,
+      "heroRisePx": 20,
+      "heroEase": "quint.out",
+      "pillEase": "power3.out",
+      "pillsTop": 1212,
+      "pillStarts": [
+        1.75,
+        2.08,
+        2.33
+      ],
+      "pillTagAlpha": 0.52,
+      "pillBorderAlpha": 0.09,
+      "footerAlpha": 0.54
+    }
+  },
+  "S2_VARIANTS": {
+    "v1": {
+      "id": "s2_v1",
+      "cutSec": 2.75,
+      "boxHeight": 560,
+      "pouchHeight": 380,
+      "heroTop": 520,
+      "heroSettleDur": 0.67,
+      "heroStartScale": 1.05,
+      "h1Size": 78,
+      "h1Weight": 700,
+      "subMetaSize": 35,
+      "subMetaAlpha": 0.86,
+      "copyStartOffset": 0.58,
+      "footerAlpha": 0.82
+    },
+    "v2": {
+      "id": "s2_v2",
+      "cutSec": 2.58,
+      "boxHeight": 644,
+      "pouchHeight": 437,
+      "heroTop": 476,
+      "heroSettleDur": 1.16,
+      "heroStartScale": 1.028,
+      "h1Size": 88,
+      "h1Weight": 800,
+      "subMetaSize": 30,
+      "subMetaAlpha": 0.56,
+      "copyStartOffset": 0.25,
+      "footerAlpha": 0.54
+    }
+  }
+}

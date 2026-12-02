@@ -28,6 +28,13 @@ from engine.prompt_builder import build_prompt_pack
 from engine.ref_analyzer import analyze_reference_video
 from engine.renderer import extract_video_frames, render_preview_grid, render_video_segmented
 from engine.srt_sync import reset_scene_timings, sync_srt_to_config
+from engine.creative_studio import select_direction
+from engine.project_store import (
+    RevisionConflictError,
+    is_v3_project,
+    load_v3_bundle,
+    undo_v3_project,
+)
 
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECTS_DIR = os.path.join(ROOT_DIR, "projects")
@@ -77,7 +84,10 @@ def list_projects() -> list[dict]:
                 items.append({
                     "id": name,
                     "name": cfg.get("project_name", name),
-                    "duration": cfg.get("duration", 45.0),
+                    "schema_version": cfg.get("schema_version", 2),
+                    "revision": cfg.get("revision", 1),
+                    "selected_direction_id": cfg.get("selected_direction_id", ""),
+                    "duration": cfg.get("actual_duration_sec") or cfg.get("target_duration_sec") or cfg.get("duration", 35.0),
                     "category": cfg.get("category", "general"),
                 })
             except Exception:
@@ -291,6 +301,104 @@ def run_render_job(job_id: str, pid: str, ratio: str, force_full: bool = False):
         update(status="error", msg=f"渲染失败：{exc}", error=str(exc))
 
 
+def _build_v3_studio_payload(pid: str, rev_override: int | None = None) -> dict:
+    pdir = project_path(pid)
+    bundle = load_v3_bundle(pid)
+    latest_rev = int(bundle["project"].get("revision") or 1)
+    viewing_hist = False
+    viewed_rev = latest_rev
+
+    snap_dir = os.path.join(pdir, "history", "snapshots")
+    avail_revs = {latest_rev}
+    if os.path.isdir(snap_dir):
+        for fn in os.listdir(snap_dir):
+            ms = re.match(r"^rev_(\d+)\.json$", fn)
+            if ms:
+                avail_revs.add(int(ms.group(1)))
+
+    if rev_override is not None and rev_override != latest_rev:
+        snap_file = os.path.join(snap_dir, f"rev_{rev_override:04d}.json")
+        if os.path.exists(snap_file):
+            snap = json.loads(open(snap_file, encoding="utf-8").read())
+            bundle["project"] = snap.get("project.json", bundle["project"])
+            bundle["facts"] = snap.get("facts.json", bundle["facts"])
+            bundle["directions"] = snap.get("creative/directions.json", bundle["directions"])
+            bundle["storyboard"] = snap.get("storyboard.json", bundle["storyboard"])
+            bundle["voice_plan"] = snap.get("voice/plan.json", bundle["voice_plan"])
+            viewing_hist = True
+            viewed_rev = rev_override
+
+    proj = bundle["project"]
+    fps = float(proj.get("fps") or 24.0)
+
+    def _pub_url(rel: str) -> str:
+        if not rel:
+            return ""
+        fp = os.path.join(pdir, rel)
+        if not os.path.exists(fp):
+            return ""
+        q_rel = "/".join(urllib.parse.quote(seg) for seg in rel.replace("\\", "/").split("/"))
+        return f"/projects/{urllib.parse.quote(pid)}/{q_rel}?ts={int(os.path.getmtime(fp))}"
+
+    # Pre-compute scene second boundaries in backend (zero independent frontend timeline math)
+    scenes_index = []
+    for idx, sc in enumerate((bundle["storyboard"].get("scenes") or []), start=1):
+        sf = int(sc.get("start_frame") or 0)
+        ef = int(sc.get("end_frame") or sf)
+        scenes_index.append({
+            "index": idx,
+            "scene_id": sc.get("scene_id", f"s{idx:02d}"),
+            "start_frame": sf,
+            "end_frame": ef,
+            "start_sec": round(sf / fps, 3),
+            "end_sec": round(ef / fps, 3),
+            "vo_text": sc.get("vo_text", ""),
+            "goal": sc.get("goal", ""),
+        })
+
+    # Enrich directions & auditions with served URLs
+    dir_doc = json.loads(json.dumps(bundle["directions"]))
+    for d in dir_doc.get("directions") or []:
+        for kf in d.get("keyframes") or []:
+            kf["url"] = _pub_url(kf.get("rel_path", ""))
+
+    vp_doc = json.loads(json.dumps(bundle["voice_plan"]))
+    for aud in vp_doc.get("auditions") or []:
+        aud["url"] = _pub_url(aud.get("rel_path", ""))
+
+    sm_path = os.path.join(pdir, "out", "sound_mix_report.json")
+    qa_path = os.path.join(pdir, "reviews", "qa_report.json")
+    sm_doc = json.loads(open(sm_path, encoding="utf-8").read()) if os.path.exists(sm_path) else {}
+    qa_doc = json.loads(open(qa_path, encoding="utf-8").read()) if os.path.exists(qa_path) else {}
+
+    return {
+        "ok": True,
+        "latest_revision": latest_rev,
+        "viewed_revision": viewed_rev,
+        "viewing_historical": viewing_hist,
+        "available_revisions": sorted(avail_revs),
+        "project": proj,
+        "facts": bundle["facts"],
+        "directions": dir_doc,
+        "voice_plan": vp_doc,
+        "scenes_index": scenes_index,
+        "sound_mix_report": sm_doc,
+        "qa_report": qa_doc,
+        "media_urls": {
+            "placeholder_video": _pub_url("out/preview_placeholder.mp4"),
+            "lowres_video": _pub_url("out/g2_complete_lowres.mp4"),
+            "hd_video": _pub_url("out/final_1080x1920.mp4"),
+            "voice_full_wav": _pub_url("out/voice_full.wav"),
+            "audio_mix_wav": _pub_url("out/audio_mix.wav"),
+            "srt_file": _pub_url("out/subtitles.srt"),
+            "shot_cards_md": _pub_url("out/shot_cards.md"),
+            "directions_board": _pub_url(dir_doc.get("overview_board", "out/directions/directions_3x3_board.jpg")),
+            "qa_scene_sheet": _pub_url("out/preview_9x16.jpg"),
+            "qa_transition_sheet": _pub_url("out/preview_transitions_9x16.jpg"),
+        },
+    }
+
+
 class StudioHandler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
@@ -330,8 +438,26 @@ class StudioHandler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = urllib.parse.unquote(parsed.path)
 
-        if path == "/" or path == "/index.html":
+        if path == "/" or path == "/v3":
+            return self._send_file(os.path.join(WEB_DIR, "v3_studio.html"))
+
+        if path == "/legacy" or path == "/index.html":
             return self._send_file(os.path.join(WEB_DIR, "index.html"))
+
+        if path == "/api/v3/projects":
+            v3_list = [p for p in list_projects() if p.get("schema_version") == 3]
+            return self._send_json({"ok": True, "projects": v3_list})
+
+        m_v3 = re.match(r"^/api/v3/projects/([^/]+)$", path)
+        if m_v3:
+            pid = safe_id(m_v3.group(1))
+            qs_get = urllib.parse.parse_qs(parsed.query)
+            rev_q = (qs_get.get("revision") or [""])[0]
+            rev_int = int(rev_q) if rev_q.isdigit() else None
+            try:
+                return self._send_json(_build_v3_studio_payload(pid, rev_override=rev_int))
+            except Exception as exc:
+                return self._send_json({"ok": False, "reason": str(exc)}, 400)
 
         if path == "/api/projects":
             return self._send_json({"projects": list_projects()})
@@ -393,6 +519,30 @@ class StudioHandler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = urllib.parse.unquote(parsed.path)
         qs = urllib.parse.parse_qs(parsed.query)
+
+        m_v3_dir = re.match(r"^/api/v3/projects/([^/]+)/select-direction$", path)
+        if m_v3_dir:
+            pid = safe_id(m_v3_dir.group(1))
+            body = json.loads(self._read_body().decode("utf-8") or "{}")
+            try:
+                rep = select_direction(pid, str(body.get("direction_id") or ""), base_revision=body.get("base_revision"))
+                return self._send_json({"ok": True, **rep})
+            except RevisionConflictError as exc:
+                return self._send_json({"ok": False, "error_code": "REVISION_CONFLICT", "reason": str(exc)}, 409)
+            except Exception as exc:
+                return self._send_json({"ok": False, "reason": str(exc)}, 400)
+
+        m_v3_undo = re.match(r"^/api/v3/projects/([^/]+)/undo$", path)
+        if m_v3_undo:
+            pid = safe_id(m_v3_undo.group(1))
+            body = json.loads(self._read_body().decode("utf-8") or "{}")
+            try:
+                rep = undo_v3_project(pid, base_revision=body.get("base_revision"))
+                return self._send_json({"ok": True, **rep})
+            except RevisionConflictError as exc:
+                return self._send_json({"ok": False, "error_code": "REVISION_CONFLICT", "reason": str(exc)}, 409)
+            except Exception as exc:
+                return self._send_json({"ok": False, "reason": str(exc)}, 400)
 
         if path == "/api/projects":
             body = json.loads(self._read_body().decode("utf-8"))

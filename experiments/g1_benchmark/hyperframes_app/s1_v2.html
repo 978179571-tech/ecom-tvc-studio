@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: 'EditorialSansSC';
+        src: local('Microsoft YaHei UI'), local('Microsoft YaHei'), local('SimHei');
+        font-weight: 400 500;
+      }
+      @font-face {
+        font-family: 'EditorialSansSC';
+        src: local('Microsoft YaHei UI Bold'), local('Microsoft YaHei Bold'), local('SimHei');
+        font-weight: 600 900;
+      }
+      :root {
+        --bg-top: #FAF5F1;
+        --bg-mid: #F3EAE4;
+        --bg-bot: #EADCD4;
+        --ink: #261519;
+        --ink2: #6E545B;
+        --accent: #A91D4D;
+        --surface: #FFFDFB;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--bg-mid);
+        font-family: 'EditorialSansSC', Inter, sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+      }
+      .bg-fill {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 54%, var(--bg-bot) 100%);
+      }
+      .key-light {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse 68% 46% at 76% 26%, rgba(255,253,249,0.92) 0%, rgba(232,141,103,0.14) 46%, transparent 78%);
+      }
+      .pill-card {
+        height: 118px;
+        border-radius: 26px;
+        background: var(--surface);
+        border: 1.5px solid rgba(169, 29, 77, 0.09);
+        box-shadow: 0 2px 5px rgba(56,24,32,0.06), 0 10px 24px -4px rgba(56,24,32,0.09);
+        padding: 0 34px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6.5"
+      data-fps="24"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div class="bg-fill" data-layout-ignore></div>
+      <div class="key-light" data-layout-ignore></div>
+
+      <!-- Header Clip -->
+      <div id="header-clip" class="clip" data-start="0" data-duration="6.5" data-track-index="0" style="position:absolute;left:76px;right:76px;top:108px;">
+        <div id="eyebrow-inner" style="display:flex;align-items:center;gap:14px;font-size:23px;font-weight:600;letter-spacing:0.08em;color:rgba(169,29,77,0.56);">
+          <span style="width:10px;height:10px;border-radius:5px;background:#A91D4D;opacity:0.56;" data-layout-ignore></span>
+          <span>黄金搭档® · 二类医疗器械 · 外用</span>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:6px;margin-top:18px;font-size:88px;font-weight:800;line-height:1.08;letter-spacing:-0.025em;color:#261519;">
+          <span id="h1-a" style="display:inline-block;">医用</span>
+          <span id="h1-b" style="display:inline-block;color:#A91D4D;">远红外贴</span>
+        </div>
+        <div id="h2-inner" style="margin-top:14px;font-size:31px;font-weight:500;color:rgba(110,84,91,0.58);letter-spacing:0.01em;">
+          I型远红外温敷 · 经期与日常暖护
+        </div>
+      </div>
+
+      <!-- Hero Plinth + Untouched Official Packshots -->
+      <div id="hero-clip" class="clip" data-start="0" data-duration="6.5" data-track-index="1" style="position:absolute;left:76px;right:76px;top:406px;height:756px;">
+        <div id="hero-plinth" style="position:relative;width:100%;height:100%;border-radius:40px;background:linear-gradient(165deg, rgba(255,253,251,0.86) 0%, rgba(249,237,231,0.68) 100%);border:1.5px solid rgba(169,29,77,0.10);box-shadow:0 3px 8px rgba(56,24,32,0.07), 0 16px 34px -6px rgba(56,24,32,0.12);overflow:hidden;" data-layout-allow-overflow>
+          <div id="hero-halo" data-layout-ignore style="position:absolute;left:50%;top:48%;width:620px;height:620px;margin-left:-310px;margin-top:-310px;border-radius:50%;background:radial-gradient(circle, rgba(232,141,103,0.22) 0%, rgba(169,29,77,0.06) 48%, transparent 72%);"></div>
+          <div id="hero-sheen" data-layout-ignore style="position:absolute;top:-120px;bottom:-120px;width:240px;left:0px;background:linear-gradient(90deg, transparent 0%, rgba(255,250,245,0.52) 50%, transparent 100%);pointer-events:none;"></div>
+          <div data-layout-ignore style="position:absolute;left:48px;right:48px;bottom:92px;height:1.5px;background:linear-gradient(90deg, transparent 0%, rgba(110,84,91,0.16) 50%, transparent 100%);"></div>
+
+          <!-- Decoupled Ambient & Contact Shadows -->
+          <div id="shadow-ambient" data-layout-ignore style="position:absolute;left:50%;bottom:48px;width:630px;height:66px;margin-left:-315px;border-radius:50%;background:rgba(56,24,32,0.18);filter:blur(26px);"></div>
+          <div id="shadow-contact" data-layout-ignore style="position:absolute;left:50%;bottom:62px;width:550px;height:30px;margin-left:-275px;border-radius:50%;background:rgba(56,24,32,0.20);filter:blur(10px);"></div>
+
+          <!-- Product Group -->
+          <div id="hero-packshots" style="position:absolute;inset:0;transform-origin:50% 62%;">
+            <img src="assets/box_3q.png" alt="黄金搭档医用远红外贴外盒" style="position:absolute;left:147px;bottom:74px;width:480px;height:610px;object-fit:contain;" />
+            <img src="assets/pouch_front.png" alt="黄金搭档医用远红外贴内袋" style="position:absolute;left:483px;bottom:58px;width:314px;height:410px;object-fit:contain;filter:drop-shadow(-12px 10px 18px rgba(56,24,32,0.18));" data-layout-allow-overlap />
+          </div>
+        </div>
+      </div>
+
+      <!-- Selling-Point Pills (Static outer positioning, each pill animated via inner card) -->
+      <div id="pills-clip" class="clip" data-start="0" data-duration="6.5" data-track-index="2" style="position:absolute;left:76px;right:76px;top:1212px;display:flex;flex-direction:column;gap:20px;">
+        
+        <div id="pill-0" class="pill-card">
+          <div style="display:flex;align-items:center;gap:22px;">
+            <div style="width:48px;height:48px;border-radius:15px;background:rgba(169,29,77,0.09);color:#A91D4D;font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;">01</div>
+            <div style="font-size:40px;font-weight:700;color:#261519;letter-spacing:-0.01em;">促进局部的血液循环</div>
+          </div>
+          <div style="font-size:25px;font-weight:500;color:rgba(110,84,91,0.52);background:rgba(234,220,212,0.55);padding:8px 18px;border-radius:999px;">I型适用范围</div>
+        </div>
+        <div id="pill-1" class="pill-card">
+          <div style="display:flex;align-items:center;gap:22px;">
+            <div style="width:48px;height:48px;border-radius:15px;background:rgba(169,29,77,0.09);color:#A91D4D;font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;">02</div>
+            <div style="font-size:40px;font-weight:700;color:#261519;letter-spacing:-0.01em;">暖宫 · 产后子宫恢复</div>
+          </div>
+          <div style="font-size:25px;font-weight:500;color:rgba(110,84,91,0.52);background:rgba(234,220,212,0.55);padding:8px 18px;border-radius:999px;">温和外用贴敷</div>
+        </div>
+        <div id="pill-2" class="pill-card">
+          <div style="display:flex;align-items:center;gap:22px;">
+            <div style="width:48px;height:48px;border-radius:15px;background:rgba(169,29,77,0.09);color:#A91D4D;font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;">03</div>
+            <div style="font-size:40px;font-weight:700;color:#261519;letter-spacing:-0.01em;">缓解体质虚寒与受寒痛经</div>
+          </div>
+          <div style="font-size:25px;font-weight:500;color:rgba(110,84,91,0.52);background:rgba(234,220,212,0.55);padding:8px 18px;border-radius:999px;">2贴/袋×2袋/盒</div>
+        </div>
+      </div>
+
+      <!-- Bottom Regulatory Lockup -->
+      <div id="footer-clip" class="clip" data-start="0" data-duration="6.5" data-track-index="3" style="position:absolute;left:76px;right:76px;bottom:74px;" data-layout-allow-caption-zone>
+        <div id="footer-inner">
+          <div id="footer-line" data-layout-ignore style="height:1.5px;background:rgba(110,84,91,0.16);transform-origin:0% 50%;margin-bottom:18px;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:24px;font-weight:500;color:rgba(110,84,91,0.54);">
+            <span>外用 · 医疗器械注册证编号：吉械注准20252090078</span>
+            <span>2贴/袋×2袋/盒</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // 1. Coupled blur-slide title hierarchy
+      tl.fromTo("#eyebrow-inner", { opacity: 0, y: 14, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.58, ease: "power3.out" }, 0.08);
+      tl.fromTo("#h1-a", { opacity: 0, y: 28, filter: "blur(12px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.75, ease: "power3.out" }, 0.25);
+      tl.fromTo("#h1-b", { opacity: 0, y: 32, filter: "blur(14px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.83, ease: "power3.out" }, 0.42);
+      tl.fromTo("#h2-inner", { opacity: 0, y: 16, filter: "blur(7px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.75, ease: "power3.out" }, 0.67);
+
+      // 2. Hero packshot lift & decoupled tabletop shadow separation
+      tl.fromTo("#hero-packshots",
+        { opacity: 0, y: 20, scale: 0.955 },
+        { opacity: 1, y: 0, scale: 1, duration: 1.08, ease: "quint.out" },
+        0.25
+      );
+      tl.to("#hero-packshots",
+        { y: -10, scale: 0.985, duration: 0.67, ease: "power2.inOut" },
+        1.42
+      );
+      tl.fromTo("#shadow-ambient",
+        { opacity: 0.45, x: 0, scale: 0.92 },
+        { opacity: 1, x: 18, scale: 1.04, duration: 1.08, ease: "power2.out" },
+        0.25
+      );
+      tl.fromTo("#shadow-contact",
+        { opacity: 0.95, x: 0 },
+        { opacity: 0.68, x: 8, duration: 1.08, ease: "power2.out" },
+        0.25
+      );
+
+      // Single clipped sheen sweep
+      tl.fromTo("#hero-sheen",
+        { x: -320, rotation: 22, opacity: 0 },
+        { x: 1120, rotation: 22, opacity: 1, duration: 1.08, ease: "power2.inOut" },
+        0.67
+      );
+
+      // 3. Non-uniform Emil stagger selling-point pills (never scale(0))
+      tl.fromTo("#pill-0", { opacity: 0, y: 22, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.62, ease: "power3.out" }, 1.75);
+      tl.fromTo("#pill-1", { opacity: 0, y: 22, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.62, ease: "power3.out" }, 2.08);
+      tl.fromTo("#pill-2", { opacity: 0, y: 22, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.62, ease: "power3.out" }, 2.33);
+
+      // 4. Regulatory footer lockup + calm hold until 6.50s
+      tl.fromTo("#footer-inner", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.72, ease: "power2.out" }, 2.58);
+      tl.fromTo("#footer-line", { scaleX: 0 }, { scaleX: 1, duration: 0.72, ease: "power3.out" }, 2.58);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

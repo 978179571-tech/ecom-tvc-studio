@@ -1,0 +1,47 @@
+# `ecom-tvc-studio` 新版升级开发任务勾选表
+
+- [x] **T00 基线与开发分支**
+  - [x] 检查 Git 状态、现有 CLI/引擎代码与单元测试基线（`tests/test_sfx_engine.py` 5/5 通过）
+  - [x] 记录硬件（i5-12400F / 16GB RAM / GT 1030 2GB）、Python 3.12.14、Node v26.11.1、FFmpeg 9.0.2、Edge/Chrome、Windows 剪映专业版 `12.0.0.14934`
+  - [x] 创建独立开发分支 `feat/creative-audio-studio` 并配置 `.gitignore` 隔离本地交接路径与产品素材
+  - [x] 逐张核验 7 张产品图片，识别 A/B 两版注册证与规格差异，整理事实候选与缺项清单
+  - [x] 克隆并固定 `video-shotcraft`、`emil-skills`、`hyperframes` 上游版本，产出 `integrations/upstream-lock.json` 与 `THIRD_PARTY_NOTICES.md`
+- [x] **T01 同题实验与技术选择（G1 锁定 ShotCraft + Remotion）**
+  - [x] 选定 ShotCraft 实体化配方与 Emil 审查规则
+  - [x] 完成 S1（产品主视觉＋卖点图文）ShotCraft/Remotion 与 HyperFrames 初版 + 同题修改版渲染
+  - [x] 产出 S2 镜头卡并回填真实即梦素材完成实景验证（`remotion_s2_real_v2.mp4`）
+  - [x] 产出关键帧对比图、Emil 审查前后记录与 `engine-benchmark.json`，用户确认 `ShotCraft + Remotion`
+- [x] **T02 项目模型、历史与迁移**
+  - [x] 实现 `schema_version=3`、`revision`、`base_revision` 乐观并发锁、原子事务与 `undo` 撤销
+  - [x] 实现 `sanjin-antang`（v1）与 `demo_hjdd`（v2.3）dry-run 及安全副本迁移（零静默丢失）
+  - [x] 实现负时长、重叠、空隙、悬空资源引用与缺失文件校验
+- [x] **T03 三套视觉方向与镜头配方库**
+  - [x] 建立首批 9 套实体电商化 ShotCraft 配方与生产级 `renderer_remotion` 后端适配器
+  - [x] 同一份 ~35s 合规脚本实际渲染 3 套实质差异视觉方向 × 3 张关键帧（共 9 张 `1080×1920` PNG + 总览板）
+  - [x] 用户选定方向 A（`dir_editorial` 暖米人文杂志风）并锁定 `selected_direction_id`
+- [x] **T04 免费配音评测与逐句控制**
+  - [x] 实测 `edge-tts` 基线 + 本地离线神经模型 `sherpa-onnx + MeloTTS-zh_en`（MIT 商用友好，CPU 实时合成）+ `Windows SAPI`
+  - [x] 实现多维度配音缓存哈希、静音裁剪偏移记录与同句响度对齐三音色试听 WAV
+  - [x] 按用户选定音色 B（`zh-CN-XiaoyiNeural` 晓伊 `+0%`）生成全片逐句定轴配音（`34.96s / 839 帧`）、`WordBoundary` 对齐与局部单句重做测试
+- [x] **T05 统一事件和对齐**
+  - [x] 实现 `engine/event_compiler.py`：支持同名重复词 `occurrence`、跨 token 关键词、未匹配显式告警（拒绝静默回退句首）与人工毫秒覆盖
+  - [x] 完成 24fps H.264+AAC 受控音画同步校准片实测验证（闪白帧与脉冲峰残差 `0.0 帧`，≤ 1 帧目标达成）
+- [x] **T06 声音库与整片声音方案**
+  - [x] 复用并适配 ShotCraft `sfx-source.py` 分析器与本地 Mixkit 商用免署名音效库（SHA-256 去重、采样率、同步锚点核验）
+  - [x] 完成 72BPM 暖调钢琴环境底乐人声自动闪避（人声高于底乐 `+12.09 dB`）+ 11 个双偏移补偿音效钉点（峰值 `-5.36 dBFS` 零削波，尾音 `-72.6 dBFS` 自然收束）
+- [x] **T07 镜头卡与失败素材反馈**
+  - [x] 复用 `prompt_studio` 输出一镜一卡（`out/shot_cards.md`），仅引用确认事实与手持参照图，局部修订不重写无关镜头
+  - [x] 完成损坏媒体探针保护与 `s03`/`s08` 方案①零重生成修复及修订追溯记录（`reviews/asset_diagnosis.json`）
+- [x] **T08 看片页面与两阶段样片（G2 已通过）**
+  - [x] 完成占位节奏样片（`out/preview_placeholder.mp4`）与 ~35s 完整低清样片（`out/g2_complete_lowres.mp4`）
+  - [x] 实现分段内容寻址缓存、源码哈希失效、切点转场边界质检与帧数一致性校验（`839/839 帧` 严格对齐）
+  - [x] 升级 Web Studio v3 看片台（`web/v3_studio.html`）：展示三方向、音色试听、占位/完整样片切换、实时 `第 X 镜 (s0X) · MM:SS.s` 定位与历史版本查看
+- [x] **T09 剪映导出适配与 Windows 真机验收**
+  - [x] 复用并适配 ShotCraft `jianying-export` + `pyJianYingDraft 0.3.1`，渲染无字幕干净底片 `plate_clean_1080x1920.mp4`
+  - [x] 完成本机 Windows 剪映专业版 `12.0.0.14934` 自动草稿目录发现、`root_meta_info.json` 备份注册、媒体池 `draft_materials` 登记与竖屏 `size=9.0` 字幕字号真机标定
+  - [x] 通过两镜冒烟草稿与全片 9 镜 6 轨草稿真机打开零丢媒体核验，并完成改一句字幕、替换 BGM、重排镜头（`s06↔s07`）与本机剪映导出验证
+- [x] **T10 安装、文档、性能基线与 PR（G3 最终交付）**
+  - [x] 更新 `scripts/prepare_env.py`（固定版本与可操作错误提示）及 `examples/v3_project.example.json`
+  - [x] 统一更新 `README.md`、`AGENTS.md`、根 `SKILL.md`、`.agent/skills/ecom-tvc-studio/SKILL.md`、`agents/openai.yaml` 与 CLI 帮助
+  - [x] 记录全流程性能与增量修订耗时基线（`docs/performance-baseline.md`）及脱敏架构说明（`docs/public-upgrade-summary.md`）
+  - [x] 完成 Git 工作树脱敏审查、推送 `feat/creative-audio-studio` 分支并创建 GitHub PR（保留合并权限给用户）
