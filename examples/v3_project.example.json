@@ -1,0 +1,29 @@
+{
+  "schema_version": 3,
+  "project_id": "example_v3_demo",
+  "project_name": "中性公开配置示例产品",
+  "category": "general",
+  "aspect_ratio": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "fps": 24,
+  "target_duration_sec": 35.0,
+  "render_engine": "remotion",
+  "selected_direction_id": "dir_editorial",
+  "selected_voice": {
+    "provider": "edge-tts",
+    "voice_id": "zh-CN-XiaoxiaoNeural",
+    "rate": "+0%"
+  },
+  "revision": 1,
+  "refs": {
+    "facts": "facts.json",
+    "assets": "assets/manifest.json",
+    "directions": "creative/directions.json",
+    "storyboard": "storyboard.json",
+    "voice_plan": "voice/plan.json",
+    "voice_alignment": "voice/alignment.json",
+    "events": "events.json",
+    "sound_plan": "sound/plan.json"
+  }
+}

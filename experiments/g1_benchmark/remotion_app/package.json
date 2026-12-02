@@ -1,0 +1,21 @@
+{
+  "name": "g1-remotion-shotcraft-benchmark",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "render:s1:v1": "remotion render src/index.ts S1Initial ../out/remotion_s1_v1.mp4",
+    "render:s1:v2": "remotion render src/index.ts S1Modified ../out/remotion_s1_v2.mp4",
+    "render:s2:v1": "remotion render src/index.ts S2Initial ../out/remotion_s2_draft_v1.mp4",
+    "render:s2:v2": "remotion render src/index.ts S2Modified ../out/remotion_s2_draft_v2.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.484",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "remotion": "4.0.484"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "typescript": "5.9.3"
+  }
+}

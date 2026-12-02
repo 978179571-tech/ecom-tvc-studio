@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ecom-tvc-studio v3 · 审片与交付工作台</title>
+  <style>
+    :root {
+      --bg: #FAF6F3;
+      --panel: #FFFFFF;
+      --ink: #241519;
+      --ink2: #6E565D;
+      --accent: #A91D4D;
+      --accent-soft: rgba(169, 29, 77, 0.10);
+      --border: rgba(36, 21, 25, 0.10);
+      --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      --sans: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 17px; }
+    .badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--mono);
+    }
+    .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    select, button, a.btn {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
+    }
+    button:hover, a.btn:hover { background: #FDF9F7; border-color: rgba(169, 29, 77, 0.35); }
+    button:active { transform: scale(0.97); }
+    button.primary, a.btn.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 20px;
+      max-width: 1480px;
+      margin: 20px auto;
+      padding: 0 20px 40px;
+    }
+    @media (max-width: 1024px) { .layout { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(36, 21, 25, 0.04);
+    }
+    .player-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      background: #181013;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    video { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .hud-overlay {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .hud-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(20, 10, 14, 0.78);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+    .hud-pill.placeholder { background: rgba(180, 83, 9, 0.88); color: #FEF3C7; }
+    .hud-pill.complete { background: rgba(21, 128, 61, 0.86); color: #DCFCE7; }
+    .mode-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .mode-tabs button { flex: 1; }
+    .mode-tabs button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .scene-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 14px;
+      max-height: 330px;
+      overflow-y: auto;
+    }
+    .scene-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .scene-item.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dir-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .dir-card {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dir-card.selected { border-color: var(--accent); background: #FFFDFC; }
+    .kf-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .kf-strip img {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+    }
+    .audition-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+    .aud-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+    }
+    .aud-box audio { width: 100%; margin-top: 8px; height: 34px; }
+    .dl-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .meta-kv {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      font-size: 13px;
+    }
+    .kv-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #FAF6F3;
+      border: 1px solid var(--border);
+    }
+    .kv-label { font-size: 11px; color: var(--ink2); }
+    .kv-val { font-weight: 700; font-family: var(--mono); margin-top: 2px; }
+    .right-col { display: flex; flex-direction: column; gap: 18px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>ecom-tvc-studio v3</span>
+      <span class="badge" id="revBadge">rev -</span>
+      <span style="font-size:13px;color:var(--ink2);font-weight:500" id="projTitle">加载中...</span>
+    </div>
+    <div class="toolbar">
+      <label style="font-size:12px;color:var(--ink2)">项目</label>
+      <select id="projSelect"></select>
+      <label style="font-size:12px;color:var(--ink2)">历史版本</label>
+      <select id="revSelect"></select>
+      <button id="btnRefresh">刷新最新状态</button>
+      <button id="btnUndo">撤销上一步</button>
+      <a class="btn" href="/legacy">旧版 v2 入口</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Left Column: 9:16 Player + Live Shot Locator + Scene Jump -->
+    <div class="card">
+      <div class="mode-tabs">
+        <button id="tabComplete" class="active" onclick="switchSampleMode('complete')">完整样片 (G2)</button>
+        <button id="tabPlaceholder" onclick="switchSampleMode('placeholder')">占位节奏片</button>
+        <button id="tabHd" onclick="switchSampleMode('hd')">高清成片</button>
+      </div>
+
+      <div class="player-stage">
+        <video id="mainVideo" controls playsinline preload="metadata"></video>
+        <div class="hud-overlay">
+          <span class="hud-pill" id="hudScene">第 1 镜 (s01) · 00:00.0</span>
+          <span class="hud-pill complete" id="hudStatus">完整低清样片</span>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button id="btnPlayPause" class="primary" style="flex:1">播放 / 暂停</button>
+        <a id="btnDownloadVideo" class="btn" download>下载当前视频</a>
+      </div>
+
+      <div style="margin-top:16px;font-size:12px;color:var(--ink2)">
+        点击任意分镜直接跳转（聊天反馈可直接说“把第 X 镜 (s0X) ……”）：
+      </div>
+      <div class="scene-list" id="sceneList"></div>
+    </div>
+
+    <!-- Right Column: Status, 3 Visual Directions, 3 Voice Auditions, Sound & QA Downloads -->
+    <div class="right-col">
+      <div class="card">
+        <div class="section-title">
+          <span>项目状态与下载交付</span>
+          <span class="badge" id="dirBadge">-</span>
+        </div>
+        <div class="meta-kv" id="statusGrid"></div>
+        <div class="dl-row" id="downloadRow"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>同一脚本 · 三套视觉方向关键帧对比</span>
+          <a id="linkBoard" class="btn" target="_blank">查看 3×3 全景对比大图</a>
+        </div>
+        <div class="dir-grid" id="dirGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>同一代表句 · 三音色响度对齐试听与全片配音</span>
+          <span class="badge" id="voiceBadge">-</span>
+        </div>
+        <div id="sampleLineText" style="font-size:13px;color:var(--ink2);margin-bottom:10px"></div>
+        <div class="audition-grid" id="auditionGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>整片声音混音指标与自动化质检预览</span>
+        </div>
+        <div class="meta-kv" id="soundQaGrid"></div>
+        <div class="dl-row" id="qaSheetLinks"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let STATE = null;
+    let CURRENT_MODE = 'complete';
+
+    const videoEl = document.getElementById('mainVideo');
+    const hudScene = document.getElementById('hudScene');
+    const hudStatus = document.getElementById('hudStatus');
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Number(sec || 0));
+      const m = Math.floor(s / 60);
+      const rem = (s - m * 60).toFixed(1).padStart(4, '0');
+      return `${String(m).padStart(2, '0')}:${rem}`;
+    }
+
+    async function loadProjectsList() {
+      const res = await fetch('/api/v3/projects');
+      const data = await res.json();
+      const sel = document.getElementById('projSelect');
+      sel.innerHTML = '';
+      (data.projects || []).forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = `${p.name} (${p.id})`;
+        sel.appendChild(opt);
+      });
+      const qsPid = new URLSearchParams(location.search).get('project');
+      const target = qsPid || (data.projects[0] && data.projects[0].id) || '';
+      if (target) {
+        sel.value = target;
+        await loadProjectState(target);
+      }
+    }
+
+    async function loadProjectState(pid, rev = '') {
+      const url = rev ? `/api/v3/projects/${encodeURIComponent(pid)}?revision=${rev}` : `/api/v3/projects/${encodeURIComponent(pid)}`;
+      const res = await fetch(url);
+      STATE = await res.json();
+      renderUI();
+    }
+
+    function switchSampleMode(mode) {
+      CURRENT_MODE = mode;
+      ['Complete', 'Placeholder', 'Hd'].forEach(k => {
+        document.getElementById('tab' + k).classList.toggle('active', k.toLowerCase() === mode);
+      });
+      if (!STATE) return;
+      const urls = STATE.media_urls || {};
+      const prevTime = videoEl.currentTime || 0;
+      let targetUrl = '';
+      if (mode === 'placeholder') {
+        targetUrl = urls.placeholder_video || '';
+        hudStatus.textContent = urls.placeholder_video ? '占位节奏样片（非最终实景）' : '尚未生成占位片';
+        hudStatus.className = 'hud-pill placeholder';
+      } else if (mode === 'hd') {
+        targetUrl = urls.hd_video || urls.lowres_video || '';
+        hudStatus.textContent = urls.hd_video ? '1080×1920 高清成片' : '高清待导出（当前显示低清样片）';
+        hudStatus.className = 'hud-pill complete';
+      } else {
+        targetUrl = urls.lowres_video || '';
+        hudStatus.textContent = urls.lowres_video ? 'G2 完整低清样片' : '尚未生成完整样片';
+        hudStatus.className = 'hud-pill complete';
+      }
+      if (targetUrl && videoEl.getAttribute('data-src') !== targetUrl) {
+        videoEl.setAttribute('data-src', targetUrl);
+        videoEl.src = targetUrl;
+        videoEl.currentTime = prevTime;
+      }
+      const dl = document.getElementById('btnDownloadVideo');
+      if (targetUrl) {
+        dl.href = targetUrl;
+        dl.style.pointerEvents = 'auto';
+        dl.style.opacity = '1';
+      } else {
+        dl.removeAttribute('href');
+        dl.style.pointerEvents = 'none';
+        dl.style.opacity = '0.5';
+      }
+    }
+
+    function renderUI() {
+      if (!STATE || !STATE.ok) return;
+      const p = STATE.project || {};
+      document.getElementById('revBadge').textContent = STATE.viewing_historical
+        ? `历史快照 rev ${STATE.viewed_revision} (最新 ${STATE.latest_revision})`
+        : `rev ${p.revision}`;
+      document.getElementById('projTitle').textContent = p.project_name || p.project_id;
+      document.getElementById('dirBadge').textContent = `当前风格: ${p.selected_direction_id || '-'}`;
+
+      // Revision dropdown
+      const revSel = document.getElementById('revSelect');
+      revSel.innerHTML = '';
+      const latestOpt = document.createElement('option');
+      latestOpt.value = '';
+      latestOpt.textContent = `最新 (rev ${STATE.latest_revision})`;
+      revSel.appendChild(latestOpt);
+      (STATE.available_revisions || []).slice().reverse().forEach(r => {
+        if (r === STATE.latest_revision) return;
+        const opt = document.createElement('option');
+        opt.value = String(r);
+        opt.textContent = `历史 rev ${r}`;
+        if (STATE.viewing_historical && STATE.viewed_revision === r) opt.selected = true;
+        revSel.appendChild(opt);
+      });
+
+      // Status KV
+      const facts = (STATE.facts && STATE.facts.confirmed_facts) || {};
+      const statusGrid = document.getElementById('statusGrid');
+      statusGrid.innerHTML = [
+        ['画幅与帧率', `${p.width}×${p.height} · ${p.fps}fps`],
+        ['成片总时长', `${(p.actual_duration_sec || p.target_duration_sec || 0).toFixed(2)}s (${p.total_frames || 0}f)`],
+        ['确认文号', facts.approval_no || '-'],
+        ['确认规格', facts.spec || '-'],
+      ].map(([k, v]) => `<div class="kv-box"><div class="kv-label">${k}</div><div class="kv-val">${v}</div></div>`).join('');
+
+      // Downloads
+      const urls = STATE.media_urls || {};
+      const dls = [
+        ['G2 完整样片 MP4', urls.lowres_video],
+        ['占位节奏片 MP4', urls.placeholder_video],
+        ['高清成片 MP4', urls.hd_video],
+        ['独立配音 WAV', urls.voice_full_wav],
+        ['整片混音 WAV', urls.audio_mix_wav],
+        ['UTF-8 字幕 SRT', urls.srt_file],
+        ['即梦分镜卡 MD', urls.shot_cards_md],
+      ].filter(([, u]) => Boolean(u));
+      document.getElementById('downloadRow').innerHTML = dls
+        .map(([label, u]) => `<a class="btn" href="${u}" download>${label}</a>`)
+        .join('');
+
+      // Scene list (timestamps supplied directly by backend — zero independent frontend timeline math)
+      const sceneList = document.getElementById('sceneList');
+      sceneList.innerHTML = '';
+      (STATE.scenes_index || []).forEach(sc => {
+        const div = document.createElement('div');
+        div.className = 'scene-item';
+        div.dataset.sceneId = sc.scene_id;
+        div.innerHTML = `
+          <div>
+            <strong>第 ${sc.index} 镜 (${sc.scene_id})</strong>
+            <div style="font-size:12px;color:var(--ink2)">${sc.vo_text}</div>
+          </div>
+          <span class="badge">${fmtTime(sc.start_sec)}–${fmtTime(sc.end_sec)}</span>
+        `;
+        div.onclick = () => {
+          videoEl.currentTime = sc.start_sec + 0.02;
+          videoEl.play().catch(() => {});
+        };
+        sceneList.appendChild(div);
+      });
+
+      // Directions 3x3
+      const linkBoard = document.getElementById('linkBoard');
+      if (urls.directions_board) {
+        linkBoard.href = urls.directions_board;
+        linkBoard.style.display = 'inline-block';
+      } else {
+        linkBoard.style.display = 'none';
+      }
+      const dirGrid = document.getElementById('dirGrid');
+      dirGrid.innerHTML = '';
+      ((STATE.directions && STATE.directions.directions) || []).forEach(d => {
+        const isSel = d.direction_id === p.selected_direction_id;
+        const box = document.createElement('div');
+        box.className = 'dir-card' + (isSel ? ' selected' : '');
+        const imgs = (d.keyframes || []).map(kf =>
+          `<a href="${kf.url}" target="_blank"><img src="${kf.url}" alt="${kf.slot_label}" /></a>`
+        ).join('');
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong style="font-size:14px">${d.name_zh}</strong>
+            ${isSel ? '<span class="badge">已选定</span>' : `<button onclick="chooseDirection('${d.direction_id}')">切换此方案</button>`}
+          </div>
+          <div style="font-size:12px;color:var(--ink2)">${d.summary_zh || ''}</div>
+          <div class="kf-strip">${imgs}</div>
+        `;
+        dirGrid.appendChild(box);
+      });
+
+      // Voice auditions
+      const vp = STATE.voice_plan || {};
+      document.getElementById('voiceBadge').textContent = vp.selected_voice_id
+        ? `当前配音: ${vp.selected_provider || 'edge-tts'} / ${vp.selected_voice_id}`
+        : '待选音色';
+      document.getElementById('sampleLineText').textContent = vp.audition_sample_text
+        ? `同句试听文案：「${vp.audition_sample_text}」`
+        : '';
+      const audGrid = document.getElementById('auditionGrid');
+      audGrid.innerHTML = '';
+      (vp.auditions || []).forEach(a => {
+        const chosen = a.voice_id === vp.selected_voice_id;
+        const el = document.createElement('div');
+        el.className = 'aud-box';
+        el.innerHTML = `
+          <div style="font-weight:700">${a.label_zh} ${chosen ? '<span class="badge">已选</span>' : ''}</div>
+          <div style="font-size:11px;color:var(--ink2);font-family:var(--mono)">时长 ${a.duration_sec}s · RMS ${a.rms_dbfs} dBFS</div>
+          <audio controls preload="none" src="${a.url}"></audio>
+        `;
+        audGrid.appendChild(el);
+      });
+
+      // Sound & QA summary
+      const sm = STATE.sound_mix_report || {};
+      const qa = STATE.qa_report || {};
+      const sqItems = [];
+      if (sm.outputs && sm.outputs.audio_mix) {
+        sqItems.push(['混音峰值 / RMS', `${sm.outputs.audio_mix.peak_dbfs} / ${sm.outputs.audio_mix.rms_dbfs} dBFS`]);
+      }
+      if (sm.speech_intelligibility) {
+        sqItems.push(['人声高于底乐裕量', `+${sm.speech_intelligibility.vo_to_bgm_margin_db} dB`]);
+      }
+      if (qa.video_probe) {
+        sqItems.push(['质检帧连续性', `${qa.video_probe.actual_frames} / ${qa.video_probe.expected_frames} 帧`]);
+        sqItems.push(['低亮度候选帧', `${(qa.black_frame_candidates || []).length} 帧`]);
+      }
+      document.getElementById('soundQaGrid').innerHTML = sqItems
+        .map(([k, v]) => `<div class="kv-box"><div class="kv-label">${k}</div><div class="kv-val">${v}</div></div>`)
+        .join('');
+
+      const qaLinks = [];
+      if (urls.qa_scene_sheet) qaLinks.push(`<a class="btn" href="${urls.qa_scene_sheet}" target="_blank">打开 9 镜质检九宫格</a>`);
+      if (urls.qa_transition_sheet) qaLinks.push(`<a class="btn" href="${urls.qa_transition_sheet}" target="_blank">打开切点转场边界图</a>`);
+      document.getElementById('qaSheetLinks').innerHTML = qaLinks.join('');
+
+      switchSampleMode(CURRENT_MODE);
+    }
+
+    async function chooseDirection(dirId) {
+      if (!STATE || !STATE.project) return;
+      const pid = STATE.project.project_id;
+      const res = await fetch(`/api/v3/projects/${encodeURIComponent(pid)}/select-direction`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ direction_id: dirId, base_revision: STATE.latest_revision }),
+      });
+      const out = await res.json();
+      if (!out.ok) alert(out.reason || '切换失败');
+      await loadProjectState(pid);
+    }
+
+    videoEl.addEventListener('timeupdate', () => {
+      if (!STATE || !STATE.scenes_index) return;
+      const t = videoEl.currentTime || 0;
+      let cur = STATE.scenes_index[0];
+      for (const sc of STATE.scenes_index) {
+        if (t >= sc.start_sec && t < sc.end_sec) {
+          cur = sc;
+          break;
+        }
+      }
+      if (cur) {
+        hudScene.textContent = `第 ${cur.index} 镜 (${cur.scene_id}) · ${fmtTime(t)}`;
+        document.querySelectorAll('.scene-item').forEach(el => {
+          el.classList.toggle('active', el.dataset.sceneId === cur.scene_id);
+        });
+      }
+    });
+
+    document.getElementById('btnPlayPause').onclick = () => {
+      if (videoEl.paused) videoEl.play().catch(() => {});
+      else videoEl.pause();
+    };
+    document.getElementById('btnRefresh').onclick = () => {
+      const pid = document.getElementById('projSelect').value;
+      if (pid) loadProjectState(pid);
+    };
+    document.getElementById('projSelect').onchange = (e) => loadProjectState(e.target.value);
+    document.getElementById('revSelect').onchange = (e) => {
+      const pid = document.getElementById('projSelect').value;
+      if (pid) loadProjectState(pid, e.target.value);
+    };
+    document.getElementById('btnUndo').onclick = async () => {
+      if (!STATE || !STATE.project) return;
+      const pid = STATE.project.project_id;
+      const res = await fetch(`/api/v3/projects/${encodeURIComponent(pid)}/undo`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ base_revision: STATE.latest_revision }),
+      });
+      const out = await res.json();
+      if (!out.ok) alert(out.reason || '撤销失败');
+      await loadProjectState(pid);
+    };
+
+    loadProjectsList();
+  </script>
+</body>
+</html>

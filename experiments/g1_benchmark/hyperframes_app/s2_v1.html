@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: 'EditorialSansSC';
+        src: local('Microsoft YaHei UI'), local('Microsoft YaHei'), local('SimHei');
+        font-weight: 400 500;
+      }
+      @font-face {
+        font-family: 'EditorialSansSC';
+        src: local('Microsoft YaHei UI Bold'), local('Microsoft YaHei Bold'), local('SimHei');
+        font-weight: 600 900;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #F2E7DF;
+        font-family: 'EditorialSansSC', Inter, sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6.5"
+      data-fps="24"
+      data-width="1080"
+      data-height="1920"
+    >
+      <!-- SEGMENT A: Timed <video> inside untimed camera wrapper (HyperFrames contract compliant) -->
+      <div id="scene-a-stage" style="position:absolute;inset:0;overflow:hidden;z-index:1;">
+        <video
+          id="scene-a-video"
+          class="clip"
+          data-start="0"
+          data-duration="2.75"
+          data-track-index="0"
+          src="assets/s2_scene_draft.mp4"
+          muted
+          playsinline
+          style="position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover;"
+        ></video>
+      </div>
+
+      <!-- Scene A Scrim & 56px Readable Caption -->
+      <div id="scene-a-caption-clip" class="clip" data-start="0" data-duration="2.75" data-track-index="1" style="position:absolute;inset:0;z-index:2;pointer-events:none;" data-layout-allow-caption-zone>
+        <div data-layout-ignore style="position:absolute;left:0;right:0;bottom:0;height:460px;background:linear-gradient(180deg, transparent 0%, rgba(32,18,20,0.52) 100%);"></div>
+        <div id="scene-a-cap" style="position:absolute;left:64px;right:64px;bottom:210px;text-align:center;font-size:56px;font-weight:700;color:#FFFFFF;letter-spacing:0.01em;text-shadow:0 4px 18px rgba(24,10,14,0.55);">
+          <span style="color:#FFB8A8;">小腹受寒隐痛</span><span> · 经期暖护别忽视</span>
+        </div>
+      </div>
+
+      <!-- SEGMENT B: Warm Tabletop Product Hero Lockup -->
+      <div id="scene-b-clip" class="clip" data-start="2.75" data-duration="3.75" data-track-index="0" style="position:absolute;inset:0;z-index:3;background:linear-gradient(180deg, #FAF4EF 0%, #F2E7DF 56%, #E6D6CC 100%);" data-layout-allow-caption-zone>
+        <!-- Persistent Rhythm Draft Indicator -->
+        <div style="position:absolute;right:64px;top:64px;padding:10px 20px;border-radius:999px;background:rgba(38,21,25,0.08);border:1px solid rgba(38,21,25,0.14);font-size:22px;font-weight:600;color:rgba(110,84,91,0.75);">
+          S2 节奏草稿 · 待实景回填
+        </div>
+
+        <!-- Top Product Title Hierarchy -->
+        <div style="position:absolute;left:76px;right:76px;top:146px;">
+          <div id="sb-eyebrow" style="font-size:25px;font-weight:600;letter-spacing:0.08em;color:rgba(169,29,77,0.86);">
+            黄金搭档® · 二类医疗器械 · 外用
+          </div>
+          <div id="sb-h1" style="margin-top:16px;font-size:78px;font-weight:700;line-height:1.08;letter-spacing:-0.025em;color:#261519;">
+            黄金搭档 <span style="color:#A91D4D;">医用远红外贴</span>
+          </div>
+          <div id="sb-sub" style="margin-top:14px;font-size:35px;font-weight:500;color:rgba(110,84,91,0.86);">
+            暖宫 · 产后子宫恢复 · 缓解腹部受寒痛经
+          </div>
+        </div>
+
+        <!-- Warm Sunlit Product Stage -->
+        <div id="sb-hero" style="position:absolute;left:0;right:0;top:520px;height:690px;transform-origin:50% 55%;">
+          <div data-layout-ignore style="position:absolute;left:50%;top:46%;width:680px;height:680px;margin-left:-340px;margin-top:-340px;border-radius:50%;background:radial-gradient(circle, rgba(234,138,97,0.24) 0%, transparent 70%);"></div>
+          <div data-layout-ignore style="position:absolute;left:50%;bottom:24px;width:609px;height:54px;margin-left:-305px;border-radius:50%;background:rgba(56,24,32,0.22);filter:blur(20px);"></div>
+          <img src="assets/box_front.png" alt="黄金搭档医用远红外贴正面外盒" style="position:absolute;left:235px;bottom:42px;width:449px;height:560px;object-fit:contain;" />
+          <div style="position:absolute;left:562px;bottom:26px;width:291px;height:380px;transform:rotate(3.5deg);" data-layout-allow-overlap>
+            <img src="assets/pouch_front.png" alt="黄金搭档医用远红外贴独立内袋" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(-14px 12px 20px rgba(56,24,32,0.20));" />
+          </div>
+        </div>
+
+        <!-- Bottom Spec Card -->
+        <div id="sb-spec" style="position:absolute;left:76px;right:76px;bottom:186px;padding:32px 38px;border-radius:28px;background:#FFFDFB;border:1.5px solid rgba(169,29,77,0.12);box-shadow:0 3px 8px rgba(56,24,32,0.06), 0 12px 28px -4px rgba(56,24,32,0.10);display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-size:38px;font-weight:700;color:#261519;">促进局部血液循环 · 温和暖宫</div>
+            <div style="margin-top:8px;font-size:26px;font-weight:500;color:rgba(110,84,91,0.86);">2贴/袋 × 2袋/盒 · I型促进局部血液循环</div>
+          </div>
+          <div style="padding:12px 22px;border-radius:18px;background:rgba(169,29,77,0.10);color:#A91D4D;font-size:26px;font-weight:700;">二类器械</div>
+        </div>
+
+        <div id="sb-footer" style="position:absolute;left:76px;right:76px;bottom:84px;display:flex;justify-content:space-between;font-size:24px;color:rgba(110,84,91,0.82);">
+          <span>外用 · 医疗器械注册证编号：吉械注准20252090078</span>
+          <span>正品包装实拍抠图</span>
+        </div>
+      </div>
+
+      <!-- Three-Temperature Diagonal Warm Light-Leak Overlay -->
+      <div id="leak-clip" class="clip" data-start="2" data-duration="1.83" data-track-index="2" style="position:absolute;inset:0;z-index:10;pointer-events:none;mix-blend-mode:screen;" data-layout-ignore>
+        <div id="leak-sweep" style="position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:0;">
+          <div style="position:absolute;left:-840px;top:-1660px;width:2200px;height:2970px;transform:rotate(-34deg);background:radial-gradient(ellipse at center, rgba(194,49,75,0.58) 0%, rgba(194,49,75,0.20) 42%, transparent 72%);"></div>
+          <div style="position:absolute;left:-760px;top:-1200px;width:1700px;height:2295px;transform:rotate(-34deg);background:radial-gradient(ellipse at center, rgba(255,122,69,0.74) 0%, rgba(255,122,69,0.25) 42%, transparent 72%);"></div>
+          <div style="position:absolute;left:-685px;top:-800px;width:1250px;height:1688px;transform:rotate(-34deg);background:radial-gradient(ellipse at center, rgba(255,230,199,0.90) 0%, rgba(255,230,199,0.32) 42%, transparent 72%);"></div>
+        </div>
+        <div id="leak-veil" style="position:absolute;inset:0;opacity:0;background:rgba(255,243,230,0.52);"></div>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // Segment A push-in & caption entrance
+      tl.fromTo("#scene-a-stage", { scale: 1 }, { scale: 1.035, duration: 2.75, ease: "power1.inOut" }, 0);
+      tl.fromTo("#scene-a-cap", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.16);
+      tl.to("#scene-a-cap", { opacity: 0.15, duration: 0.55, ease: "power2.in" }, 2.17);
+
+      // Diagonal Warm Light-Leak Sweep & Peak Flash
+      tl.fromTo("#leak-sweep",
+        { x: 1180, y: -180, opacity: 0 },
+        { x: 420, y: 680, opacity: 1, duration: 0.75, ease: "power2.in" },
+        2
+      );
+      tl.to("#leak-sweep",
+        { x: -320, y: 1580, opacity: 0, duration: 1.08, ease: "power2.out" },
+        2.75
+      );
+      tl.fromTo("#leak-veil",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.75, ease: "power3.in" },
+        2
+      );
+      tl.to("#leak-veil",
+        { opacity: 0, duration: 1.08, ease: "power2.out" },
+        2.75
+      );
+
+      // Segment B product settle & copy hierarchy
+      tl.fromTo("#sb-hero",
+        { scale: 1.05, y: 22 },
+        { scale: 1, y: 0, duration: 0.67, ease: "quint.out" },
+        2.75
+      );
+      tl.fromTo("#sb-eyebrow", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.58, ease: "power3.out" }, 3.33);
+      tl.fromTo("#sb-h1", { opacity: 0, y: 24, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.75, ease: "power3.out" }, 3.45);
+      tl.fromTo("#sb-sub", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" }, 3.53);
+      tl.fromTo("#sb-spec", { opacity: 0, y: 20, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.75, ease: "power3.out" }, 3.66);
+      tl.fromTo("#sb-footer", { opacity: 0 }, { opacity: 1, duration: 0.67, ease: "power2.out" }, 3.83);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

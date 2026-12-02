@@ -1,183 +1,128 @@
-# ecom-tvc-studio (v2.3)
+# ecom-tvc-studio (v3.0)
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Node.js 18+](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22C55E.svg)](LICENSE)
-[![Aspect Ratio](https://img.shields.io/badge/Output-9%3A16%20%26%2016%3A9-F59E0B)]()
-[![Zero Node.js](https://img.shields.io/badge/Node.js-Not%20Required-10B981)]()
-[![Agent Skill](https://img.shields.io/badge/AI%20Agent-Skill%20v2.3-8B5CF6)](SKILL.md)
+[![Aspect Ratio](https://img.shields.io/badge/Output-9%3A16%201080x1920-F59E0B)]()
+[![Agent Skill](https://img.shields.io/badge/AI%20Agent-Skill%20v3.0-8B5CF6)](SKILL.md)
 
-> **高定电商主图 & 短视频 AI 编导工作台（Agent Skill v2.3 + 独立防比例失真提示词模块 + 分段极速重渲引擎）**
+> **高定电商短视频创意比稿、精细声音设计与剪映多轨可编辑交付工作台（v3.0）**
 >
-> 面向 **医疗器械 / 蓝帽滋补 / 功能性食品 / 功效护肤 / 通用电商**：先让 AI 吃进你的 **参考视频** 自动拉片拆解，先出极简纯台词表 + 多音字预警 + 音色挑选，再调用独立 **`prompt-studio`** 模块输出两段式防比例失真提示词（首帧锁比例 ➔ 图生视频 I2V），搭配 **原生 `1080×1920` 切帧 + 12 帧高光选段（`inspect-clip`）+ `56px` 单行白字黑边亮金/红重点词字幕 + 双预览图防闪帧自检**，一键输出 1080P 商用成片。
-
-无需 Node.js、无需复杂前端构建、零付费生图 API 绑定，纯 Python + 本地 Edge/Chrome CDP + FFmpeg 开箱即用。
+> 面向 **医疗器械 / 蓝帽滋补 / 功能性食品 / 功效护肤 / 通用电商**：由 **聊天 AI Agent** 驱动创意与审片，通过确定性 JSON CLI（`cli.py`）与 **Video ShotCraft + Remotion** 渲染内核协同完成：**素材哈希入库与事实核对 ➔ 同脚本三套视觉方向真实关键帧比稿 ➔ 免费/本地离线多音色试听与逐句定轴 ➔ 统一音画事件编译与受控同步校准 ➔ 口播闪避 BGM 与双偏移拟音 ➔ 即梦两段式分镜卡与返回素材诊断 ➔ 占位/完整两阶段样片看片台 ➔ `1080×1920` 高清成片 + SRT + 独立配音 + Windows/macOS 剪映专业版多轨可编辑工程交付**。
 
 ---
 
-## v2.3 核心升级亮点
+## v3.0 核心能力升级
 
-- **🎯 独立防比例失真提示词模块（`engine/prompt_studio.py` / `cli.py prompt-studio`）**：
-  - 彻底解决纯白底图直生视频导致的「产品比例失真」「药片放大成饼干」「海外平台儿童风控误杀」三大顽疾；
-  - 强制输出 **「① 首帧生图（清晰包装图 + 手持实拍比例图 + 物理尺寸锚点）➔ ② 图生视频 I2V（只写自然动作与运镜）」** 两段式提示词，内置 `lint_prompt` 自动预警；可整项目调用，也可脱离主流程单独给任意单镜出词。
-- **🎬 竖屏原生 `1080×1920` 切帧 + 12 帧高光选段（`cli.py inspect-clip`）**：
-  - `ingest-video` 自动探测竖屏项目与竖屏素材，原生按 `1080×1920` 切帧，告别误裁；
-  - 新增 `inspect-clip` 一键拉出 12 帧带时间戳密集图条，超长素材直接挑出最鲜活无穿模的 `--trim-start` 黄金入点，**不重生成也能靠剪辑救活镜头**。
-- **✨ 全屏精致字幕默认基准（`56px` + 亮金/珊瑚红重点词放大强调）**：
-  - 默认 `clean_bold` `56px` 白字黑边（`sub_bottom: 220`），单行 `≤ 11` 汉字零折行；
-  - 支持 `sub_keywords`（亮金 `#FFE066` 放大）与 `sub_warn_keywords`（珊瑚红 `#FF6B57` 警示放大），并自动兼容 `highlight` 兜底；底部法规蓝条（`compliance_footer`）与挂件全部默认关闭，按需开启。
-- **🗣️ 先出极简纯台词表 + TTS 多音字预警 + 音色前置选择**：
-  - `cli.py check` 新增 **TTS 多音字高危词预警**（自动拦截提醒「成长期 / 长身体 / 调理 / 重要」等易误读词）；
-  - `+0%` 原速纯净人声默认输出（`enable_vo=True, enable_bgm=False, enable_sfx=False`），支持按需开启 19 条 Mixkit 本地免费商用音效库与一句话自然语言调优（`cli.py sfx-feedback`）。
-
----
-
-## 实战 Demo 效果展示
-
-### Demo 1（v2.3 新增）：黄金搭档 · 钙铁锌咀嚼片（9:16 纯净全屏 · 37.4s 声画 1:1 踩点）
-
-- **配置示例**：[`examples/demo_hjdd_project.json`](examples/demo_hjdd_project.json)
-- **特点**：复刻参考片 10 镜节奏、两段式首帧锁比例、12 帧高光选段剪辑、`56px` 单行白字黑边 + 亮金/红重点词强调、零底条无挂件、`+0%` 原速纯净人声。
-
-**全片 10 镜实装高清预览长图（`preview_9x16.jpg`）**
-
-![黄金搭档 9:16 全镜实装预览](examples/demo_hjdd_9x16_storyboard.jpg)
-
-**9 处切镜点前/中/后转场防闪帧自检图（`preview_transitions_9x16.jpg`）**
-
-![黄金搭档 9:16 转场边界自检](examples/demo_hjdd_transitions_9x16.jpg)
+1. **🎨 同脚本三套实质差异视觉方向比稿（`engine/creative_studio.py` + `renderer_remotion/`）**
+   - 适配 **Video ShotCraft** 实体电商化镜头配方与 **Emil** 动效/排版审查规则（父容器静止仅子元素错落入场、字号层级与产品保护区避让）；
+   - 同一份确认脚本真实渲染 `3 方向 × 3 关键帧 = 9 张 1080×1920 PNG` 与 `3×3` 全景比稿板；切换方向绝不篡改已确认台词，官方包装原图与抠图派生严格分离，零 AI 重绘涂改文号。
+2. **🎙️ 免费/本地离线配音评测与局部单句重做（`engine/voice_studio.py`）**
+   - 内置免费在线 `edge-tts`、100% 本地离线可商用 `sherpa-onnx`（MeloTTS 中文 ONNX）及系统内置语音对比评测，如实暴露提供方能力表；
+   - 按 `(文本, 音色, 引擎版本, 语速, 发音覆盖, 停顿)` 内容寻址缓存，保存静音裁剪偏移与 `WordBoundary`；修改单句仅重做该句并报告时长变化，**绝不静默倍速拉伸音频**。
+3. **⚡ 统一毫秒级事件编译与双偏移声音设计（`engine/event_compiler.py` + `engine/sound_designer.py`）**
+   - 单一 `events.json` 同时驱动重点词高亮、卡片/矢量核验框动效与拟音（支持同名重复词 `occurrence`、跨词关键词与人工毫秒覆盖，未匹配显式告警）；
+   - 内置 24fps H.264+AAC 受控校准片自动实测（闪白帧与脉冲峰残差 `≤ 1` 帧）；
+   - 复用 ShotCraft `sfx-source` 波形分析与 Mixkit 免费商用音效库，执行口播段 BGM 自动闪避、连发交替递减、110Hz 防浑浊高通与 `-1.0 dBFS` 防削波保护；纯声音修订零视频帧重渲。
+4. **🎬 分镜提示词卡、两阶段样片、事务撤销与旧项目迁移（`T02 / T07 / T08`）**
+   - 一镜一卡输出即梦防比例失真双阶段提示词（`out/shot_cards.md`），支持返回视频损坏探针拦截、高光选段与零重生成构图修复追溯；
+   - `schema_version = 3` 原子保存、`base_revision` 乐观锁、完整快照 `undo` 一键撤销，并支持旧版 `v1/v2` 项目 `dry-run` 与安全副本迁移；
+   - 升级 **Web Studio v3**（`http://127.0.0.1:18765`）：支持占位节奏片 / 完整样片 / 高清成片切换、实时显示 `第 X 镜 (s0X) · MM:SS.s`、点击分镜跳转、三方向与三音色试听对比及历史版本查看。
+5. **✂️ 剪映专业版多轨可编辑草稿导出（`engine/jianying_exporter.py`）**
+   - 先渲染无对白字幕与音轨的干净底片（`--mode plate`），再按微秒帧边界铁律导出独立 `底片_分镜`、`字幕ZH`、`VO_配音`、`BGM_音乐` 与 `SFX_1..N` 多轨草稿；
+   - 自动发现 Windows 剪映专业版（实测 `12.0.x`）配置草稿目录、备份 `root_meta_info.json`、打包自包含 `Resources/` 媒体池，并以全新唯一草稿名安装，绝不覆盖用户既有草稿。
 
 ---
 
-### Demo 2（经典内置）：三金® 氨糖软骨素葛根胶囊（9:16 + 16:9 双画幅）
-
-**9:16 手机竖屏（三段式信息流 + 逐条递进阅读节奏）**
-
-![三金 9:16 竖屏分镜总览](examples/demo_9x16_storyboard.jpg)
-
-**16:9 京东横屏主图（对称信息卡 + 暖阳实景大牌落版）**
-
-![三金 16:9 横屏分镜总览](examples/demo_16x9_storyboard.jpg)
-
----
-
-## 快速上手（Windows）
+## 快速上手
 
 ### 环境要求
 - **Python 3.10+**
-- **FFmpeg**（已加入系统 `PATH`，用于抽帧、拉片、高光选段、混音与封装）
-- **Microsoft Edge** 或 **Google Chrome**（用于 Headless CDP 高清逐帧渲染）
+- **Node.js 18+**（用于 `renderer_remotion` 确定性渲染器）
+- **FFmpeg & FFprobe**（已加入系统 `PATH`）
+- **剪映专业版（可选）**：如需本机直接打开导出的多轨可编辑草稿
 
-### 一键初始化并启动工作台
+### 一键检查与安装依赖
 
 ```powershell
 git clone https://github.com/978179571-tech/ecom-tvc-studio.git
 cd ecom-tvc-studio
 
-# 1. 自动检查环境并创建 .venv 安装依赖（输出 ENV_PY=<路径>）
+# 1. 自动检测系统依赖、创建 .venv 并安装固定版本 Python 与 Remotion 依赖
 python scripts/prepare_env.py
 
-# 2. 启动可视化 Web 工作台（或直接双击 启动工作台.bat）
+# 2. 查看硬件与工具链就绪状态
+.\.venv\Scripts\python.exe cli.py doctor
+
+# 3. 启动 Web 审片与交付工作台
 .\.venv\Scripts\python.exe app.py
 ```
 
-启动后浏览器访问：**`http://127.0.0.1:18765`**。
+启动后浏览器访问：**`http://127.0.0.1:18765`**（旧版 v2 兼容入口保留于 `/legacy`）。
 
 ---
 
-## 黄金三关 Agent 协作流程（v2.3）
-
-本仓库自带 [`SKILL.md`](SKILL.md)、[`.agent/skills/ecom-tvc-studio/SKILL.md`](.agent/skills/ecom-tvc-studio/SKILL.md)、[`AGENTS.md`](AGENTS.md) 与 [`agents/openai.yaml`](agents/openai.yaml)，可直接接入 **Antigravity / Codex / Claude Code**：
+## 新版 10 步生产流程与 CLI 速查
 
 ```mermaid
 flowchart LR
-    A["开机对齐<br/>时长/简称/实拍比例图/音色"] --> B["先出极简纯台词表<br/>+ 合规与多音字预警"]
-    B -->|确认台词与音色| C["build-vo 原速定轴<br/>+ prompt-studio 两段提示词"]
-    C -->|素材就绪| D["audit-lib 全量体检<br/>+ inspect-clip 12帧选高光"]
-    D --> E["ingest-video 原生竖屏入库<br/>+ preview 双图防闪帧自检"]
-    E -->|确认预览| F["render 分段缓存极速出片"]
+    A["1. 资料入库与事实核对<br/>assets import / facts.json"] --> B["2. 同脚本三方向关键帧<br/>directions render / select"]
+    B --> C["3. 三音色试听与全片定轴<br/>voice audition / build"]
+    C --> D["4. 事件编译与占位样片<br/>events compile / placeholder"]
+    D --> E["5. 即梦分镜卡与素材诊断<br/>shots cards / assets import"]
+    E --> F["6. 混音与 G2 完整样片<br/>sound render / lowres + QA"]
+    F --> G["7. G3 高清成片与剪映工程<br/>render hd+plate / export jianying"]
 ```
-
----
-
-## Agent CLI 命令速查（`cli.py`）
-
-所有 CLI 命令均输出确定性 JSON，方便 AI Agent 自动化编排：
 
 ```powershell
-# 1. 建项与参考片拉片
-.\.venv\Scripts\python.exe cli.py init --id my-prod --name "产品名称" --category blue_hat --mode ref_frame
-.\.venv\Scripts\python.exe cli.py analyze-ref --video path/to/ref.mp4 --project my-prod --extract-audio
+# 创建 v3 项目并导入官方图片/视频素材
+.\.venv\Scripts\python.exe cli.py project init-v3 --id my_product_v3 --name "示例产品" --category medical_device --fps 24 --duration 35
+.\.venv\Scripts\python.exe cli.py assets import --project my_product_v3 --path "<PATH_TO_PRODUCT_DIR>" --role official_packshot
 
-# 2. 广告法合规校验 + TTS 多音字高危预警
-.\.venv\Scripts\python.exe cli.py check --project my-prod
+# 渲染三套视觉方向关键帧并锁定方案
+.\.venv\Scripts\python.exe cli.py directions render --project my_product_v3 --spec-file "<PATH_TO_SPEC_JSON>" --box-3q <ast_3q> --box-front <ast_front> --pouch <ast_pouch>
+.\.venv\Scripts\python.exe cli.py directions select --project my_product_v3 --direction dir_editorial
 
-# 3. Audio-First 原速配音定轴（+0% 词级时间戳自动反推每镜秒数与 <=11 字单行字幕）
-.\.venv\Scripts\python.exe cli.py build-vo --project my-prod --voice zh-CN-XiaoxiaoNeural
+# 三音色试听、全片逐句配音定轴与单句局部修改
+.\.venv\Scripts\python.exe cli.py voice audition --project my_product_v3 --text "代表试听台词"
+.\.venv\Scripts\python.exe cli.py voice build --project my_product_v3 --provider edge-tts --voice-id zh-CN-XiaoyiNeural
+.\.venv\Scripts\python.exe cli.py voice update-line --project my_product_v3 --scene s03 --text "单句更新后台词"
 
-# 4. 独立防比例失真提示词模块（支持整项目 / 单镜独立调用 / 提示词风控自检）
-.\.venv\Scripts\python.exe cli.py prompt-studio --project my-prod --size "高约10厘米掌心小盒，单手可握"
-.\.venv\Scripts\python.exe cli.py prompt-studio --product "钙铁锌咀嚼片" --scene "原木桌面手拿小巧外盒" --size "高约10厘米掌心小盒" --duration 5
-.\.venv\Scripts\python.exe cli.py prompt-studio --lint-text "待检测提示词文本"
+# 统一事件编译、音画同步校准、声音混音与局部声音调优
+.\.venv\Scripts\python.exe cli.py events compile --project my_product_v3 --regenerate-defaults
+.\.venv\Scripts\python.exe cli.py events calibrate --project my_product_v3
+.\.venv\Scripts\python.exe cli.py sound plan --project my_product_v3
+.\.venv\Scripts\python.exe cli.py sound render --project my_product_v3
+.\.venv\Scripts\python.exe cli.py sound revise --project my_product_v3 --bgm-delta-db -2.0
 
-# 5. 素材库全量体检 + 超长素材 12 帧高光选段 + 原生竖屏切帧入库
-.\.venv\Scripts\python.exe cli.py audit-lib --dir "path/to/AI素材库" --project my-prod
-.\.venv\Scripts\python.exe cli.py inspect-clip --file "path/to/clip.mp4" --project my-prod
-.\.venv\Scripts\python.exe cli.py ingest-video --project my-prod --slot s01 --file "path/to/clip.mp4" --trim-start 2.1 --loop-tail auto
+# 输出即梦分镜卡、占位/完整样片与自动化双图质检
+.\.venv\Scripts\python.exe cli.py shots cards --project my_product_v3
+.\.venv\Scripts\python.exe cli.py preview --project my_product_v3 --mode placeholder
+.\.venv\Scripts\python.exe cli.py preview --project my_product_v3 --mode lowres
+.\.venv\Scripts\python.exe cli.py review collect --project my_product_v3
 
-# 6. Logo/外盒自动裁边去底（可选）
-.\.venv\Scripts\python.exe cli.py prep-asset --project my-prod --role logo --file "logo.png"
+# 正式交付：1080x1920 高清 MP4 + 无字幕干净底片 + 剪映多轨草稿 + 交付包核验
+.\.venv\Scripts\python.exe cli.py render --project my_product_v3 --mode hd
+.\.venv\Scripts\python.exe cli.py render --project my_product_v3 --mode plate
+.\.venv\Scripts\python.exe cli.py export jianying --project my_product_v3 --draft-name "示例产品_v3可编辑工程" --install
+.\.venv\Scripts\python.exe cli.py export deliverables --project my_product_v3
 
-# 7. 生成双自检预览图（preview_9x16.jpg + preview_transitions_9x16.jpg）
-.\.venv\Scripts\python.exe cli.py preview --project my-prod --ratio 9x16
-
-# 8. 分段缓存极速渲染 1080P MP4
-.\.venv\Scripts\python.exe cli.py render --project my-prod --ratio 9x16 --out "成片_9x16.mp4"
-
-# 9. 本地免费商用音效库同步与一句话反馈调优（按需开启 enable_sfx）
-.\.venv\Scripts\python.exe cli.py sfx-sync
-.\.venv\Scripts\python.exe cli.py sfx-feedback --project my-prod --text "太像游戏了，转场太密，换柔一点的"
+# 历史撤销与旧版 v1/v2 项目安全副本迁移
+.\.venv\Scripts\python.exe cli.py project undo --project my_product_v3
+.\.venv\Scripts\python.exe cli.py project migrate --project sanjin-antang --dry-run
 ```
 
 ---
 
-## 目录结构
+## 上游开源复用与许可说明
 
-```text
-ecom-tvc-studio/
-├── SKILL.md                     # Agent Skill 2.3 入口说明书
-├── .agent/skills/ecom-tvc-studio/SKILL.md
-├── AGENTS.md                    # AI Agent 协作协议与 CLI 参考
-├── cli.py                       # Agent 原生 JSON CLI（15+ 子命令）
-├── app.py                       # 轻量 Web 工作台服务（端口 18765）
-├── engine/
-│   ├── prompt_studio.py         # 【2.3 新增】独立防比例失真两段式提示词与风控自检模块
-│   ├── ref_analyzer.py          # 参考视频智能拉片引擎（关键帧网格 + 切点 + 底乐提取）
-│   ├── compliance.py            # 多品类广告法合规 + TTS 多音字高危预警引擎
-│   ├── prompt_builder.py        # 通用分镜提示词生成器
-│   ├── renderer.py              # CDP + FFmpeg 分段增量渲染 + 12 帧 inspect-clip + 双图预览
-│   ├── audio_mixer.py           # +0% 原速 WordBoundary 配音定轴 + 音轨混音引擎
-│   ├── sfx_library.py           # 本地 19 条 Mixkit 免费商用音效同步管理
-│   ├── sfx_engine.py            # 按镜头事件选材与一句话自然语言反馈调优引擎
-│   └── srt_sync.py              # SRT 字幕解析与动态分镜对齐引擎
-├── templates/
-│   ├── ref_frame_studio.html    # 9:16 全屏 / 三段式高定渲染模板（56px + 重点词高亮 + 防闪帧）
-│   ├── dynamic_studio.html      # 通用自由分镜积木引擎
-│   ├── tvc_16x9.html            # 内置三金 Demo 16:9 精修模板
-│   └── tvc_9x16.html            # 内置三金 Demo 9:16 精修模板
-├── examples/
-│   ├── demo_hjdd_9x16_storyboard.jpg   # 【2.3 新增】黄金搭档 9:16 全镜实装预览
-│   ├── demo_hjdd_transitions_9x16.jpg  # 【2.3 新增】黄金搭档 9 处转场防闪帧自检图
-│   ├── demo_hjdd_project.json          # 【2.3 新增】黄金搭档 2.3 配置示例
-│   ├── demo_9x16_storyboard.jpg        # 三金 9:16 分镜示例
-│   ├── demo_16x9_storyboard.jpg        # 三金 16:9 分镜示例
-│   └── sample_sanjin.srt               # SRT 字幕对齐示例
-├── sfx_library/manifest.json    # Mixkit 免费商用音效清单（原始音频 gitignored）
-├── tests/test_sfx_engine.py     # 音效引擎单元测试
-└── projects/sanjin-antang/      # 内置可运行商业 Demo
-```
+- 锁定版本清单见 [`integrations/upstream-lock.json`](integrations/upstream-lock.json)，第三方版权与许可声明见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)，技术对比与架构取舍见 [`docs/integration-decisions.md`](docs/integration-decisions.md) 与 [`docs/performance-baseline.md`](docs/performance-baseline.md)。
+- 注意：**Remotion** 运行时遵循 Remotion License（个人与符合条件的小团队免费，商业主体请核对其官方许可条款）。
 
 ---
 
-## License
+## 自动化测试
 
-MIT License. See [LICENSE](LICENSE).
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```

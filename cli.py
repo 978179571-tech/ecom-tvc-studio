@@ -45,7 +45,10 @@ def _with_temp_server(fn):
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="ecom-tvc-studio", description="ecom-tvc-studio 2.0 Agent-Native CLI")
+    parser = argparse.ArgumentParser(
+        prog="ecom-tvc-studio",
+        description="ecom-tvc-studio v3.0 Agent-Native Creative, Audio & Jianying Delivery CLI",
+    )
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("list", help="List all projects")
@@ -124,12 +127,15 @@ def main():
     p_rst = sub.add_parser("reset-timing", help="Reset custom SRT scene timings")
     p_rst.add_argument("--project", required=True)
 
-    p_pv = sub.add_parser("preview", help="Render keyframe contact sheet preview")
+    p_pv = sub.add_parser("preview", help="Render preview (v3: placeholder/lowres sample MP4; v2: keyframe contact sheet)")
     p_pv.add_argument("--project", required=True)
+    p_pv.add_argument("--mode", default="lowres", choices=["placeholder", "lowres"])
+    p_pv.add_argument("--full", action="store_true", help="Force full re-render ignoring segment cache")
     p_pv.add_argument("--ratio", default="9x16", choices=["9x16", "16x9"])
 
-    p_rd = sub.add_parser("render", help="Incremental segment-cached MP4 render + 3-layer audio mix")
+    p_rd = sub.add_parser("render", help="Incremental segment-cached MP4 render (v3: lowres/hd/plate; v2: 3-layer mix)")
     p_rd.add_argument("--project", required=True)
+    p_rd.add_argument("--mode", default="hd", choices=["placeholder", "lowres", "hd", "plate"])
     p_rd.add_argument("--ratio", default="9x16", choices=["9x16", "16x9"])
     p_rd.add_argument("--out", default="", help="Optional custom output MP4 path")
     p_rd.add_argument("--full", action="store_true", help="Force full re-render ignoring segment cache")
@@ -147,7 +153,13 @@ def main():
     p_sf.add_argument("--project", required=True)
     p_sf.add_argument("--text", required=True, help="Natural-language feedback, e.g. '转场太密' or '第三幕换个柔一点的'")
 
+    from engine.v3_cli_handlers import handle_v3_command, register_v3_subparsers
+    register_v3_subparsers(sub)
+
     args = parser.parse_args()
+
+    if handle_v3_command(args):
+        return
 
     if args.cmd == "list":
         print(json.dumps({"projects": list_projects()}, ensure_ascii=False, indent=2))

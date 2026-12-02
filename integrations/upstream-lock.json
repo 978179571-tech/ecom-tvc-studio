@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "locked_at": "2026-12-01",
+  "upstreams": [
+    {
+      "id": "video-shotcraft",
+      "repo": "https://github.com/Vincentwei1021/video-shotcraft",
+      "commit": "28c4648da7ad101cfdce7dd0576d646dca8dc439",
+      "commit_date": "2026-11-29T14:01:36+08:00",
+      "license": "Apache-2.0",
+      "runtime_license_notes": "ShotCraft recipes, helpers, sfx-source CLI, and jianying-export are Apache-2.0. Remotion runtime packages (remotion / @remotion/cli 4.0.484) are governed separately by the Remotion License (free for individuals and companies with <=3 employees; company license required above threshold). Template demo audio is excluded from new product renders.",
+      "reused_modules": [
+        {
+          "upstream_path": "demos/_fixtures/Polish.tsx",
+          "purpose": "Deterministic cubic-bezier easing solver, ramp(), two-layer softShadow(), grainTile(), surface()",
+          "target": "experiments/g1_benchmark/remotion_app/src/shotcraft/Polish.tsx"
+        },
+        {
+          "upstream_path": "demos/_fixtures/Look.tsx",
+          "purpose": "Stage lighting, editorial color tokens, springAt(), typography scale",
+          "target": "experiments/g1_benchmark/remotion_app/src/shotcraft/Look.tsx"
+        },
+        {
+          "upstream_path": "demos/typography/blur-slide/BlurSlide.tsx",
+          "recipe_id": "blur-slide",
+          "purpose": "Coupled opacity + translateY + blur single-curve title/subtitle reveal with overlapping stagger",
+          "target": "experiments/g1_benchmark/remotion_app/src/scenes/S1ProductHero.tsx"
+        },
+        {
+          "upstream_path": "demos/ui-entrance/element-body-moves/ContactShadowLift.tsx",
+          "recipe_id": "element-body-moves (contact-shadow-lift)",
+          "purpose": "Physical tabletop contact-core + ambient shadow decoupling as product packshot lifts in Z",
+          "target": "experiments/g1_benchmark/remotion_app/src/scenes/S1ProductHero.tsx"
+        },
+        {
+          "upstream_path": "demos/ui-entrance/doc-park-left-pill-deal/DocParkLeftPillDeal.tsx",
+          "recipe_id": "doc-park-left-pill-deal",
+          "purpose": "Park hero left/top while dealing evidence-backed selling-point pills on outBack curve",
+          "target": "experiments/g1_benchmark/remotion_app/src/scenes/S1ProductHero.tsx"
+        },
+        {
+          "upstream_path": "assets/lib/ClipCard.tsx",
+          "recipe_id": "ClipCard",
+          "purpose": "External MP4 scene wrapper with complementary crossfade loop",
+          "target": "experiments/g1_benchmark/remotion_app/src/shotcraft/ClipCard.tsx"
+        },
+        {
+          "upstream_path": "demos/transition/transition-hidden-cut/LightLeakBurn.tsx",
+          "recipe_id": "transition-hidden-cut (light-leak-burn)",
+          "purpose": "Three-temperature diagonal warm light-leak transition hiding the scene-to-packshot cut at peak frame",
+          "target": "experiments/g1_benchmark/remotion_app/src/scenes/S2SceneToProduct.tsx"
+        },
+        {
+          "upstream_path": "assets/scripts/sfx-source.py",
+          "purpose": "CC0/CC-BY Freesound search, license verification, peak/RMS waveform analysis",
+          "target": "Planned T06 integration with engine/sfx_library.py"
+        },
+        {
+          "upstream_path": "jianying-export/windows_draft.py",
+          "purpose": "Atomic staging, Resources/ media bundling, safe trash rollback for Windows Jianying Pro drafts",
+          "target": "Planned T09 integration + real Windows Jianying Pro 12.0.0.14934 verification"
+        }
+      ]
+    },
+    {
+      "id": "emil-skills",
+      "repo": "https://github.com/emilkowalski/skills",
+      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "commit_date": "2026-11-29T18:58:00+01:00",
+      "license": "MIT",
+      "reused_modules": [
+        {
+          "upstream_path": "skills/choreograph/SKILL.md",
+          "purpose": "Lead / Support / Decoration / Static role casting; forbidding double container+child entrances and uniform metronome staggers",
+          "target": "docs/integration-decisions.md & G1 Emil audit"
+        },
+        {
+          "upstream_path": "skills/review-animations/STANDARDS.md",
+          "purpose": "Never scale(0) (start >=0.92), strong custom cubic-bezier(0.23,1,0.32,1), GPU-only transform/opacity, subtle blur crossfade masking",
+          "target": "experiments/g1_benchmark/ & T03 design review"
+        },
+        {
+          "upstream_path": "skills/animate/SKILL.md",
+          "purpose": "Asymmetric timing, origin-aware transforms, spring damping selection",
+          "target": "experiments/g1_benchmark/"
+        }
+      ]
+    },
+    {
+      "id": "hyperframes",
+      "repo": "https://github.com/heygen-com/hyperframes",
+      "commit": "f3aad750f96436be8c35e9419951ea3cd3929981",
+      "commit_date": "2026-12-01T06:45:44+00:00",
+      "npm_package": "hyperframes@0.10.4",
+      "license": "Apache-2.0",
+      "reused_modules": [
+        {
+          "upstream_path": "packages/cli & skills/hyperframes/references/format.md",
+          "purpose": "Local HTML/CSS/GSAP deterministic seekable composition format, data-composition-variables, hyperframes check/snapshot/render CLI",
+          "target": "experiments/g1_benchmark/hyperframes_app/"
+        }
+      ]
+    }
+  ]
+}
